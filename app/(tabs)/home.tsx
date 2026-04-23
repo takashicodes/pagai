@@ -1,3 +1,4 @@
+import Screen from "@/components/Screen";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { PagamentoRepository } from "@/database/repository/pagamento.repository";
@@ -18,7 +19,6 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 interface HomeData {
     totalAReceber: number;
@@ -109,7 +109,7 @@ export default function HomeScreen() {
         <>
             <StatusBar barStyle={mode === "dark" ? "light-content" : "dark-content"} backgroundColor={COLORS.background} />
             <Stack.Screen options={{ headerShown: false }} />
-            <SafeAreaView style={[styles.container, { backgroundColor: COLORS.background }]}>
+            <Screen style={[styles.container, { backgroundColor: COLORS.background }]}>
                 {/* Header */}
                 <View style={styles.header}>
                     <View style={styles.headerContent}>
@@ -185,105 +185,105 @@ export default function HomeScreen() {
                                 </ScrollView>
 
                                 <View style={styles.statsGrid}>
-                                {/* A Receber */}
-                                <TouchableOpacity
-                                    style={[styles.statCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
-                                    onPress={() => router.navigate("/(tabs)/pagamento")}
-                                >
-                                    <View style={[styles.statIcon, { backgroundColor: COLORS.primarySoft }]}>
-                                        <MaterialCommunityIcons
-                                            name="cash-multiple"
-                                            size={28}
-                                            color={COLORS.primary}
-                                        />
-                                    </View>
-                                    <View style={styles.statContent}>
-                                        <Text style={[styles.statLabel, { color: COLORS.mutedForeground }]}>
-                                            A RECEBER
-                                        </Text>
-                                        <Text style={[styles.statValue, { color: COLORS.primary }]}>
-                                            {formatarMoeda(data.totalAReceber)}
-                                        </Text>
-                                        <Text style={[styles.statHint, { color: COLORS.mutedForeground }]}>
-                                            Em aberto no mês
-                                        </Text>
-                                    </View>
-                                </TouchableOpacity>
+                                    {/* A Receber */}
+                                    <TouchableOpacity
+                                        style={[styles.statCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
+                                        onPress={() => router.navigate("/(tabs)/pagamento")}
+                                    >
+                                        <View style={[styles.statIcon, { backgroundColor: COLORS.primarySoft }]}>
+                                            <MaterialCommunityIcons
+                                                name="cash-multiple"
+                                                size={28}
+                                                color={COLORS.primary}
+                                            />
+                                        </View>
+                                        <View style={styles.statContent}>
+                                            <Text style={[styles.statLabel, { color: COLORS.mutedForeground }]}>
+                                                A RECEBER
+                                            </Text>
+                                            <Text style={[styles.statValue, { color: COLORS.primary }]}>
+                                                {formatarMoeda(data.totalAReceber)}
+                                            </Text>
+                                            <Text style={[styles.statHint, { color: COLORS.mutedForeground }]}>
+                                                Em aberto no mês
+                                            </Text>
+                                        </View>
+                                    </TouchableOpacity>
 
-                                {/* Vendas */}
-                                <TouchableOpacity
-                                    style={[styles.statCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
-                                    onPress={() => router.navigate("/(tabs)/pdv")}
-                                >
-                                    <View style={[styles.statIcon, { backgroundColor: COLORS.accentSoft }]}>
-                                        <MaterialCommunityIcons
-                                            name="chart-line"
-                                            size={28}
-                                            color={COLORS.accent}
-                                        />
-                                    </View>
-                                    <View style={styles.statContent}>
-                                        <Text style={[styles.statLabel, { color: COLORS.mutedForeground }]}>
-                                            VENDAS
-                                        </Text>
-                                        <Text style={[styles.statValue, { color: COLORS.accent }]}>
-                                            {formatarMoeda(data.totalVendas)}
-                                        </Text>
-                                        <Text style={[styles.statHint, { color: COLORS.mutedForeground }]}>
-                                            Pedidos do mês
-                                        </Text>
-                                    </View>
-                                </TouchableOpacity>
+                                    {/* Vendas */}
+                                    <TouchableOpacity
+                                        style={[styles.statCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
+                                        onPress={() => router.navigate("/(tabs)/pdv")}
+                                    >
+                                        <View style={[styles.statIcon, { backgroundColor: COLORS.accentSoft }]}>
+                                            <MaterialCommunityIcons
+                                                name="chart-line"
+                                                size={28}
+                                                color={COLORS.accent}
+                                            />
+                                        </View>
+                                        <View style={styles.statContent}>
+                                            <Text style={[styles.statLabel, { color: COLORS.mutedForeground }]}>
+                                                VENDAS
+                                            </Text>
+                                            <Text style={[styles.statValue, { color: COLORS.accent }]}>
+                                                {formatarMoeda(data.totalVendas)}
+                                            </Text>
+                                            <Text style={[styles.statHint, { color: COLORS.mutedForeground }]}>
+                                                Pedidos do mês
+                                            </Text>
+                                        </View>
+                                    </TouchableOpacity>
 
-                                {/* Recebido */}
-                                <TouchableOpacity
-                                    style={[styles.statCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
-                                    onPress={() => router.navigate("/(tabs)/pagamento")}
-                                >
-                                    <View style={[styles.statIcon, { backgroundColor: `${COLORS.success}15` }]}>
-                                        <MaterialCommunityIcons
-                                            name="check-circle"
-                                            size={28}
-                                            color={COLORS.success}
-                                        />
-                                    </View>
-                                    <View style={styles.statContent}>
-                                        <Text style={[styles.statLabel, { color: COLORS.mutedForeground }]}>
-                                            RECEBIDO
-                                        </Text>
-                                        <Text style={[styles.statValue, { color: COLORS.success }]}>
-                                            {formatarMoeda(data.totalRecebido)}
-                                        </Text>
-                                        <Text style={[styles.statHint, { color: COLORS.mutedForeground }]}>
-                                            Pagamentos do mês
-                                        </Text>
-                                    </View>
-                                </TouchableOpacity>
+                                    {/* Recebido */}
+                                    <TouchableOpacity
+                                        style={[styles.statCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
+                                        onPress={() => router.navigate("/(tabs)/pagamento")}
+                                    >
+                                        <View style={[styles.statIcon, { backgroundColor: `${COLORS.success}15` }]}>
+                                            <MaterialCommunityIcons
+                                                name="check-circle"
+                                                size={28}
+                                                color={COLORS.success}
+                                            />
+                                        </View>
+                                        <View style={styles.statContent}>
+                                            <Text style={[styles.statLabel, { color: COLORS.mutedForeground }]}>
+                                                RECEBIDO
+                                            </Text>
+                                            <Text style={[styles.statValue, { color: COLORS.success }]}>
+                                                {formatarMoeda(data.totalRecebido)}
+                                            </Text>
+                                            <Text style={[styles.statHint, { color: COLORS.mutedForeground }]}>
+                                                Pagamentos do mês
+                                            </Text>
+                                        </View>
+                                    </TouchableOpacity>
 
-                                {/* Estoque */}
-                                <TouchableOpacity
-                                    style={[styles.statCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
-                                    onPress={() => router.navigate("/(tabs)/produto")}
-                                >
-                                    <View style={[styles.statIcon, { backgroundColor: `${COLORS.warning}15` }]}>
-                                        <MaterialCommunityIcons
-                                            name="package-variant"
-                                            size={28}
-                                            color={COLORS.warning}
-                                        />
-                                    </View>
-                                    <View style={styles.statContent}>
-                                        <Text style={[styles.statLabel, { color: COLORS.mutedForeground }]}>
-                                            ESTOQUE
-                                        </Text>
-                                        <Text style={[styles.statValue, { color: COLORS.warning }]}>
-                                            {data.produtosComEstoqueBaixo}
-                                        </Text>
-                                        <Text style={[styles.statHint, { color: COLORS.mutedForeground }]}>
-                                            Itens em atenção
-                                        </Text>
-                                    </View>
-                                </TouchableOpacity>
+                                    {/* Estoque */}
+                                    <TouchableOpacity
+                                        style={[styles.statCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
+                                        onPress={() => router.navigate("/(tabs)/produto")}
+                                    >
+                                        <View style={[styles.statIcon, { backgroundColor: `${COLORS.warning}15` }]}>
+                                            <MaterialCommunityIcons
+                                                name="package-variant"
+                                                size={28}
+                                                color={COLORS.warning}
+                                            />
+                                        </View>
+                                        <View style={styles.statContent}>
+                                            <Text style={[styles.statLabel, { color: COLORS.mutedForeground }]}>
+                                                ESTOQUE
+                                            </Text>
+                                            <Text style={[styles.statValue, { color: COLORS.warning }]}>
+                                                {data.produtosComEstoqueBaixo}
+                                            </Text>
+                                            <Text style={[styles.statHint, { color: COLORS.mutedForeground }]}>
+                                                Itens em atenção
+                                            </Text>
+                                        </View>
+                                    </TouchableOpacity>
                                 </View>
                             </View>
 
@@ -339,7 +339,7 @@ export default function HomeScreen() {
                         </>
                     )}
                 </ScrollView>
-            </SafeAreaView>
+            </Screen>
         </>
     );
 }
@@ -350,7 +350,6 @@ const styles = StyleSheet.create({
     },
 
     header: {
-        paddingHorizontal: 24,
         paddingVertical: 16,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.border,
@@ -402,7 +401,7 @@ const styles = StyleSheet.create({
     },
 
     statsContainer: {
-        padding: 24,
+        paddingVertical: 20,
         paddingBottom: 12,
     },
     monthFilterContainer: {
@@ -458,7 +457,6 @@ const styles = StyleSheet.create({
     },
 
     attentionSection: {
-        paddingHorizontal: 24,
         paddingBottom: 40,
     },
 

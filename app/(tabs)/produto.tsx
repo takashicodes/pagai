@@ -1,4 +1,5 @@
 import ProdutoModal from "@/components/ProdutoModal";
+import Screen from "@/components/Screen";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Produto } from "@/database/types/produto";
 import { formatarMoeda } from "@/helpers/global";
@@ -17,7 +18,6 @@ import {
     TouchableOpacity,
     View
 } from "react-native";
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 interface ProdutoComUi extends Produto {
     editing?: boolean;
@@ -153,7 +153,7 @@ export default function ProdutoScreen() {
         <>
             <StatusBar barStyle={mode === "dark" ? "light-content" : "dark-content"} backgroundColor={COLORS.background} />
             <Stack.Screen options={{ headerShown: false }} />
-            <SafeAreaView style={[styles.container, { backgroundColor: COLORS.background }]}>
+            <Screen style={[styles.container, { backgroundColor: COLORS.background }]}>
                 {/* Header */}
                 <View style={styles.header}>
                     <View>
@@ -240,7 +240,7 @@ export default function ProdutoScreen() {
                     handleCloseModal={handleCloseModal}
                     handleSave={handleSave}
                 />
-            </SafeAreaView>
+            </Screen>
         </>
     );
 }
@@ -251,7 +251,6 @@ const createStyles = () => StyleSheet.create({
     },
 
     header: {
-        paddingHorizontal: 24,
         paddingVertical: 16,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.border,
@@ -268,7 +267,6 @@ const createStyles = () => StyleSheet.create({
     },
 
     searchContainer: {
-        paddingHorizontal: 24,
         paddingVertical: 16,
     },
 
@@ -293,7 +291,6 @@ const createStyles = () => StyleSheet.create({
 
     addButtonContainer: {
         flexDirection: "row",
-        paddingHorizontal: 24,
         gap: 12,
         marginBottom: 16,
     },
@@ -316,7 +313,6 @@ const createStyles = () => StyleSheet.create({
     clearButton: {
         borderRadius: 12,
         paddingVertical: 12,
-        paddingHorizontal: 24,
         borderWidth: 1,
     },
 
@@ -335,7 +331,6 @@ const createStyles = () => StyleSheet.create({
         flex: 1,
         justifyContent: "center",
         alignItems: "center",
-        paddingHorizontal: 24,
     },
 
     emptyText: {
@@ -352,7 +347,6 @@ const createStyles = () => StyleSheet.create({
     },
 
     listContent: {
-        paddingHorizontal: 24,
         paddingBottom: 40,
     },
 
