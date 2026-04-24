@@ -1,6 +1,6 @@
+import { ThemeMode, applyTheme } from "@/styles/global.colors";
 import * as SecureStore from "expo-secure-store";
 import { ReactNode, createContext, useContext, useEffect, useMemo, useState } from "react";
-import { ThemeMode, applyTheme } from "@/styles/global.colors";
 
 interface ThemeContextType {
     mode: ThemeMode;

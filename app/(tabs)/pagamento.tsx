@@ -1,12 +1,16 @@
 import PagamentoModal from "@/components/PagamentoModal";
+import Screen from "@/components/Screen";
 import { useTheme } from "@/contexts/ThemeContext";
 import { usePagamento } from "@/hooks/usePagamento";
 import { COLORS } from "@/styles/global.colors";
 import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect } from "@react-navigation/native";
 import { Stack } from "expo-router";
+import { useCallback } from "react";
 import {
     ActivityIndicator,
     FlatList,
+    Modal,
     RefreshControl,
     ScrollView,
     StatusBar,
@@ -27,6 +31,7 @@ export default function PagamentoScreen() {
         clienteSelecionado,
         mesReferencia,
         pagamentos,
+        pagamentosRealizados,
         pedidosNaoPagos,
 
         // estados de UI
@@ -37,15 +42,24 @@ export default function PagamentoScreen() {
         clienteSearch,
         valorPagamento,
         desconto,
+        showPagamentosModal,
+        pagamentoMesFiltro,
+        pagamentoClienteFiltro,
+        mesesPagamentos,
 
         // setters
         setClienteSearch,
         setValorPagamento,
         setDesconto,
         setRefreshing,
+        setShowPagamentosModal,
+        setPagamentoMesFiltro,
+        setPagamentoClienteFiltro,
 
         // ações
         carregarClientes,
+        carregarPagamentos,
+        handleExcluirPagamento,
         handleSelectCliente,
         handleSelectMes,
         handleConfirmarPagamento,
@@ -59,6 +73,12 @@ export default function PagamentoScreen() {
         gerarMesesDisponiveis,
         calcularTotalPedidosNaoPagos,
     } = usePagamento();
+
+    useFocusEffect(
+        useCallback(() => {
+            carregarClientes();
+        }, [carregarClientes])
+    );
 
     const renderPagamentoItem = ({ item }: { item: any }) => (
         <View style={[styles.pagamentoCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
@@ -103,6 +123,7 @@ export default function PagamentoScreen() {
             </View>
         </View>
     );
+    const temPedidosParaReceber = !!clienteSelecionado && !!mesReferencia && pedidosNaoPagos.length > 0;
 
     if (loading) {
         return (
@@ -118,15 +139,36 @@ export default function PagamentoScreen() {
         <>
             <StatusBar barStyle={mode === "dark" ? "light-content" : "dark-content"} backgroundColor={COLORS.background} />
             <Stack.Screen options={{ headerShown: false }} />
-            <SafeAreaView style={[styles.container, { backgroundColor: COLORS.background }]}>
+            <Screen style={[styles.container, { backgroundColor: COLORS.background }]}>
                 {/* Header */}
                 <View style={styles.header}>
-                    <Text style={[styles.headerTitle, { color: COLORS.foreground }]}>
-                        Recebimentos
-                    </Text>
-                    <Text style={[styles.headerSubtitle, { color: COLORS.mutedForeground }]}>
-                        Baixe pagamentos com referência de mês e acompanhe o caixa.
-                    </Text>
+                    <View style={styles.headerTopRow}>
+                        <View style={styles.headerTitleBlock}>
+                            <Text style={[styles.headerTitle, { color: COLORS.foreground }]}>
+                                Recebimentos
+                            </Text>
+                            <Text style={[styles.headerSubtitle, { color: COLORS.mutedForeground }]}>
+                                Baixe pagamentos com referência de mês e acompanhe o caixa.
+                            </Text>
+                        </View>
+                        {clienteSelecionado && (
+                            <TouchableOpacity
+                                onPress={limparFormulario}
+                                accessibilityLabel="Limpar formulário"
+                            >
+                                <Ionicons name="close-circle-outline" size={32} color={COLORS.destructive} />
+                            </TouchableOpacity>
+                        )}
+                        <TouchableOpacity
+                            onPress={() => {
+                                carregarPagamentos();
+                                setShowPagamentosModal(true);
+                            }}
+                            accessibilityLabel="Ver histórico de pagamentos"
+                        >
+                            <Ionicons name="list" size={32} color={COLORS.primary} />
+                        </TouchableOpacity>
+                    </View>
                 </View>
 
                 <ScrollView
@@ -142,13 +184,11 @@ export default function PagamentoScreen() {
                         />
                     }
                 >
-                    {/* Register Payment Section */}
                     <View style={styles.section}>
                         <Text style={[styles.sectionTitle, { color: COLORS.foreground }]}>
                             Registrar pagamento
                         </Text>
 
-                        {/* Cliente Selector */}
                         <TouchableOpacity
                             style={[
                                 styles.selectorButton,
@@ -335,6 +375,24 @@ export default function PagamentoScreen() {
                                 </View>
                             </View>
                         )}
+                        {mesReferencia && pedidosNaoPagos.length === 0 && (
+                            <View
+                                style={[
+                                    styles.pedidosCard,
+                                    {
+                                        backgroundColor: COLORS.card,
+                                        borderColor: COLORS.cardBorder,
+                                    },
+                                ]}
+                            >
+                                <Text style={[styles.pedidosTitle, { color: COLORS.foreground }]}>
+                                    Nenhum pedido pendente
+                                </Text>
+                                <Text style={[styles.pedidosSubtitle, { color: COLORS.mutedForeground, marginTop: 6 }]}>
+                                    Não é possível registrar pagamento sem valores em aberto neste mês.
+                                </Text>
+                            </View>
+                        )}
 
                         <View style={styles.formGroup}>
                             <Text
@@ -372,7 +430,7 @@ export default function PagamentoScreen() {
                                     ]}
                                     keyboardType="decimal-pad"
                                     editable={
-                                        !!clienteSelecionado && !!mesReferencia
+                                        temPedidosParaReceber
                                     }
                                 />
                             </View>
@@ -415,7 +473,7 @@ export default function PagamentoScreen() {
                                     ]}
                                     keyboardType="decimal-pad"
                                     editable={
-                                        !!clienteSelecionado && !!mesReferencia
+                                        temPedidosParaReceber
                                     }
                                 />
                             </View>
@@ -429,6 +487,7 @@ export default function PagamentoScreen() {
                                     backgroundColor:
                                         !clienteSelecionado ||
                                             !mesReferencia ||
+                                            !temPedidosParaReceber ||
                                             !valorPagamento
                                             ? COLORS.primaryDark
                                             : COLORS.primary,
@@ -438,6 +497,7 @@ export default function PagamentoScreen() {
                             disabled={
                                 !clienteSelecionado ||
                                 !mesReferencia ||
+                                !temPedidosParaReceber ||
                                 !valorPagamento
                             }
                         >
@@ -453,16 +513,6 @@ export default function PagamentoScreen() {
                                 ]}
                             >
                                 Confirmar recebimento
-                            </Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                            style={[styles.clearFormButton, { borderColor: COLORS.cardBorder, backgroundColor: COLORS.card }]}
-                            onPress={limparFormulario}
-                        >
-                            <Ionicons name="refresh-circle-outline" size={18} color={COLORS.foreground} />
-                            <Text style={[styles.clearFormButtonText, { color: COLORS.foreground }]}>
-                                Limpar formulário
                             </Text>
                         </TouchableOpacity>
                     </View>
@@ -529,17 +579,105 @@ export default function PagamentoScreen() {
                     clientes={clientes}
                     clienteSearch={clienteSearch}
                     mesReferencia={mesReferencia}
-                    pedidosNaoPagos={pedidosNaoPagos}
                     setClienteSearch={setClienteSearch}
                     setShowClienteModal={setShowClienteModal}
                     setShowMesModal={setShowMesModal}
                     handleSelectCliente={handleSelectCliente}
                     handleSelectMes={handleSelectMes}
                     gerarMesesDisponiveis={gerarMesesDisponiveis}
-                    formatarMoeda={formatarMoeda}
-                    formatarData={formatarData}
                 />
-            </SafeAreaView>
+
+                <Modal
+                    visible={showPagamentosModal}
+                    transparent
+                    animationType="slide"
+                    onRequestClose={() => setShowPagamentosModal(false)}
+                >
+                    <SafeAreaView style={[styles.modalPagamentosContainer, { backgroundColor: COLORS.background }]}>
+                        <View style={styles.modalPagamentosHeader}>
+                            <Text style={[styles.modalPagamentosTitle, { color: COLORS.foreground }]}>
+                                Pagamentos realizados
+                            </Text>
+                            <TouchableOpacity onPress={() => setShowPagamentosModal(false)}>
+                                <Ionicons name="close" size={24} color={COLORS.foreground} />
+                            </TouchableOpacity>
+                        </View>
+
+                        <View style={styles.modalPagamentosFilters}>
+                            <TextInput
+                                placeholder="Filtrar por cliente"
+                                placeholderTextColor={COLORS.mutedForeground}
+                                value={pagamentoClienteFiltro}
+                                onChangeText={setPagamentoClienteFiltro}
+                                style={[styles.modalPagamentosInput, { color: COLORS.foreground, backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
+                            />
+                            <FlatList
+                                horizontal
+                                data={["", ...mesesPagamentos]}
+                                keyExtractor={(item) => item || "all"}
+                                contentContainerStyle={styles.mesChipList}
+                                showsHorizontalScrollIndicator={false}
+                                renderItem={({ item }) => {
+                                    const ativo = pagamentoMesFiltro === item;
+                                    return (
+                                        <TouchableOpacity
+                                            style={[
+                                                styles.mesChip,
+                                                {
+                                                    backgroundColor: ativo ? COLORS.primarySoft : COLORS.card,
+                                                    borderColor: ativo ? COLORS.primary : COLORS.cardBorder,
+                                                },
+                                            ]}
+                                            onPress={() => setPagamentoMesFiltro(item)}
+                                        >
+                                            <Text style={{ color: ativo ? COLORS.primary : COLORS.foreground, fontWeight: "600" }}>
+                                                {item || "Todos"}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    );
+                                }}
+                            />
+                        </View>
+
+                        <FlatList
+                            data={pagamentosRealizados}
+                            keyExtractor={(item) => item.id.toString()}
+                            contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 24 }}
+                            ListEmptyComponent={
+                                <Text style={{ color: COLORS.mutedForeground, textAlign: "center", marginTop: 24 }}>
+                                    Nenhum pagamento encontrado.
+                                </Text>
+                            }
+                            renderItem={({ item }) => (
+                                <View style={[styles.pagamentoResumoCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
+                                    <View style={styles.pagamentoResumoHeader}>
+                                        <Text style={[styles.pagamentoResumoTitle, { color: COLORS.foreground }]}>Pagamento #{item.id}</Text>
+                                        <Text style={[styles.pagamentoResumoTotal, { color: COLORS.success }]}>
+                                            {formatarMoeda(item.total)}
+                                        </Text>
+                                    </View>
+                                    <Text style={{ color: COLORS.mutedForeground, marginTop: 4 }}>
+                                        Cliente: {(item.cliente as any)?.nome || "-"}
+                                    </Text>
+                                    <Text style={{ color: COLORS.mutedForeground, marginTop: 2 }}>Mês: {item.mes}</Text>
+                                    <Text style={{ color: COLORS.mutedForeground, marginTop: 2 }}>
+                                        Em: {formatarData(item.criado_em)}
+                                    </Text>
+                                    <TouchableOpacity
+                                        style={styles.deletePagamentoButton}
+                                        onPress={() => handleExcluirPagamento(item.id)}
+                                    >
+                                        <Ionicons name="trash-outline" size={16} color={COLORS.destructive} />
+                                        <Text style={[styles.deletePagamentoText, { color: COLORS.destructive }]}>
+                                            Excluir pagamento
+                                        </Text>
+                                    </TouchableOpacity>
+                                </View>
+                            )}
+                        />
+                    </SafeAreaView>
+                </Modal>
+            </Screen>
         </>
     );
 }
@@ -547,6 +685,7 @@ export default function PagamentoScreen() {
 const createStyles = () => StyleSheet.create({
     container: {
         flex: 1,
+        paddingBottom: 70,
     },
 
     loadingContainer: {
@@ -556,10 +695,20 @@ const createStyles = () => StyleSheet.create({
     },
 
     header: {
-        paddingHorizontal: 24,
-        paddingVertical: 16,
+        paddingVertical: 6,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.border,
+    },
+
+    headerTopRow: {
+        flexDirection: "row",
+        alignItems: "flex-start",
+        justifyContent: "space-between",
+        gap: 12,
+    },
+
+    headerTitleBlock: {
+        flex: 1,
     },
 
     headerTitle: {
@@ -577,7 +726,6 @@ const createStyles = () => StyleSheet.create({
     },
 
     section: {
-        paddingHorizontal: 24,
         paddingVertical: 16,
     },
 
@@ -726,20 +874,6 @@ const createStyles = () => StyleSheet.create({
         fontSize: 16,
         fontWeight: "600",
     },
-    clearFormButton: {
-        marginTop: 10,
-        height: 48,
-        borderRadius: 12,
-        borderWidth: 1,
-        alignItems: "center",
-        justifyContent: "center",
-        flexDirection: "row",
-        gap: 6,
-    },
-    clearFormButtonText: {
-        fontSize: 14,
-        fontWeight: "600",
-    },
 
     pagamentoCard: {
         borderRadius: 12,
@@ -798,5 +932,74 @@ const createStyles = () => StyleSheet.create({
     emptyStateSubtext: {
         fontSize: 14,
         marginTop: 4,
+    },
+    modalPagamentosContainer: {
+        flex: 1,
+    },
+    modalPagamentosHeader: {
+        paddingHorizontal: 12,
+        paddingVertical: 14,
+        borderBottomWidth: 1,
+        borderBottomColor: COLORS.border,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+    },
+    modalPagamentosTitle: {
+        fontSize: 18,
+        fontWeight: "700",
+    },
+    modalPagamentosFilters: {
+        paddingHorizontal: 12,
+        paddingTop: 12,
+        paddingBottom: 8,
+    },
+    modalPagamentosInput: {
+        borderWidth: 1,
+        borderRadius: 12,
+        height: 46,
+        paddingHorizontal: 12,
+        marginBottom: 10,
+        fontSize: 15,
+    },
+    mesChipList: {
+        gap: 8,
+        paddingBottom: 8,
+    },
+    mesChip: {
+        borderWidth: 1,
+        borderRadius: 999,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+    },
+    pagamentoResumoCard: {
+        borderWidth: 1,
+        borderRadius: 12,
+        padding: 12,
+        marginBottom: 10,
+    },
+    pagamentoResumoHeader: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+    },
+    pagamentoResumoTitle: {
+        fontSize: 15,
+        fontWeight: "700",
+    },
+    pagamentoResumoTotal: {
+        fontSize: 15,
+        fontWeight: "700",
+    },
+    deletePagamentoButton: {
+        marginTop: 10,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+        alignSelf: "flex-start",
+    },
+    deletePagamentoText: {
+        fontSize: 13,
+        fontWeight: "600",
     },
 });

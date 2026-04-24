@@ -100,10 +100,10 @@ export default function SplashScreen() {
                         />
                     </View>
                     <Text style={[styles.appName, { color: COLORS.foreground }]}>
-                        MiiList
+                        Pag.Ai
                     </Text>
                     <Text style={[styles.appSubtitle, { color: COLORS.mutedForeground }]}>
-                        Suas compras, organizadas
+                        Gerencie seu financeiro
                     </Text>
                 </Animated.View>
             )}
@@ -132,8 +132,8 @@ const styles = StyleSheet.create({
     },
     glowEffect: {
         position: "absolute",
-        width: 180,
-        height: 180,
+        width: 80,
+        height: 80,
         borderRadius: 90,
         backgroundColor: COLORS.primary,
         opacity: 0.15,

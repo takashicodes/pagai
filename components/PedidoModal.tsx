@@ -3,7 +3,7 @@ import { Produto } from "@/database/types/produto";
 import { COLORS } from "@/styles/global.colors";
 import { Ionicons } from "@expo/vector-icons";
 import { FlatList, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface PedidoModalProps {
     showClienteModal: boolean;
@@ -13,12 +13,15 @@ interface PedidoModalProps {
     clienteSearch: string;
     produtoSearch: string;
     selectedProduto: Produto | null;
+    quantidadeInput: string;
     setClienteSearch: (value: string) => void;
     setProdutoSearch: (value: string) => void;
-    setSelectedProduto: (produto: Produto) => void;
+    setSelectedProduto: (produto: Produto | null) => void;
+    setQuantidadeInput: (value: string) => void;
     setShowClienteModal: (value: boolean) => void;
     setShowProdutoModal: (value: boolean) => void;
     handleSelectCliente: (cliente: Cliente) => void;
+    handleAdicionarProduto: () => void;
     formatarMoeda: (valor: number) => string;
 }
 
@@ -30,15 +33,22 @@ export default function PedidoModal({
     clienteSearch,
     produtoSearch,
     selectedProduto,
+    quantidadeInput,
     setClienteSearch,
     setProdutoSearch,
     setSelectedProduto,
+    setQuantidadeInput,
     setShowClienteModal,
     setShowProdutoModal,
     handleSelectCliente,
+    handleAdicionarProduto,
     formatarMoeda,
 }: PedidoModalProps) {
+    const insets = useSafeAreaInsets();
+
     const filteredClientes = clientes.filter((cliente) =>
+        cliente.ativo !== 0 &&
+        cliente.situacao !== 1 &&
         cliente.nome.toLowerCase().includes(clienteSearch.toLowerCase())
     );
 
@@ -65,7 +75,7 @@ export default function PedidoModal({
             >
                 <SafeAreaView style={[styles.modalContainer, { backgroundColor: COLORS.background }]}>
                     <View style={[styles.modalTop, { borderBottomColor: COLORS.border }]}>
-                        <View>
+                        <View style={styles.modalTitleBlock}>
                             <Text style={[styles.modalTitle, { color: COLORS.foreground }]}>Selecionar cliente</Text>
                             <Text style={[styles.modalSubtitle, { color: COLORS.mutedForeground }]}>
                                 Escolha para vincular ao pedido
@@ -130,12 +140,12 @@ export default function PedidoModal({
                 animationType="slide"
                 onRequestClose={() => setShowProdutoModal(false)}
             >
-                <SafeAreaView style={[styles.modalContainer, { backgroundColor: COLORS.background }]}>
+                <SafeAreaView style={[styles.modalContainer, { backgroundColor: COLORS.background }]} edges={["top", "left", "right"]}>
                     <View style={[styles.modalTop, { borderBottomColor: COLORS.border }]}>
-                        <View>
-                            <Text style={[styles.modalTitle, { color: COLORS.foreground }]}>Selecionar produto</Text>
+                        <View style={styles.modalTitleBlock}>
+                            <Text style={[styles.modalTitle, { color: COLORS.foreground }]}>Adicionar produto</Text>
                             <Text style={[styles.modalSubtitle, { color: COLORS.mutedForeground }]}>
-                                Toque no item para selecionar
+                                Escolha o item, informe a quantidade e adicione. Toque de novo no item para desmarcar.
                             </Text>
                         </View>
                         <TouchableOpacity style={[styles.closeButton, { borderColor: COLORS.cardBorder }]} onPress={() => setShowProdutoModal(false)}>
@@ -157,6 +167,7 @@ export default function PedidoModal({
                     </View>
 
                     <FlatList
+                        style={styles.produtoListFlex}
                         data={filteredProdutos}
                         ListEmptyComponent={
                             <View style={styles.emptyContainer}>
@@ -173,7 +184,14 @@ export default function PedidoModal({
                                         borderColor: selectedProduto?.id === item.id ? COLORS.primary : COLORS.cardBorder,
                                     },
                                 ]}
-                                onPress={() => setSelectedProduto(item)}
+                                onPress={() => {
+                                    if (selectedProduto?.id === item.id) {
+                                        setSelectedProduto(null);
+                                        setQuantidadeInput("1");
+                                    } else {
+                                        setSelectedProduto(item);
+                                    }
+                                }}
                             >
                                 <View style={styles.itemMainInfo}>
                                     <View style={styles.produtoItemHeader}>
@@ -196,8 +214,44 @@ export default function PedidoModal({
                             </TouchableOpacity>
                         )}
                         keyExtractor={(item) => item.id.toString()}
-                        contentContainerStyle={styles.modalList}
+                        contentContainerStyle={[styles.modalList, !selectedProduto && styles.modalListNoFooter]}
                     />
+
+                    {selectedProduto && (
+                        <View
+                            style={[
+                                styles.produtoFooter,
+                                {
+                                    borderTopColor: COLORS.border,
+                                    backgroundColor: COLORS.background,
+                                    paddingBottom: Math.max(insets.bottom, 12),
+                                },
+                            ]}
+                        >
+                            <Text style={[styles.footerLabel, { color: COLORS.mutedForeground }]}>Produto selecionado</Text>
+                            <Text style={[styles.footerSelectedName, { color: COLORS.foreground }]} numberOfLines={1}>
+                                {selectedProduto.nome}
+                            </Text>
+                            <Text style={[styles.footerLabel, { color: COLORS.mutedForeground, marginTop: 10 }]}>Quantidade</Text>
+                            <View style={[styles.footerQtyInput, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
+                                <TextInput
+                                    placeholder="1"
+                                    placeholderTextColor={COLORS.mutedForeground}
+                                    value={quantidadeInput}
+                                    onChangeText={setQuantidadeInput}
+                                    style={[styles.footerQtyText, { color: COLORS.foreground }]}
+                                    keyboardType="decimal-pad"
+                                />
+                            </View>
+                            <TouchableOpacity
+                                style={[styles.footerAddButton, { backgroundColor: COLORS.primary }]}
+                                onPress={handleAdicionarProduto}
+                            >
+                                <Ionicons name="add-circle-outline" size={22} color={COLORS.white} />
+                                <Text style={styles.footerAddButtonText}>Adicionar ao pedido</Text>
+                            </TouchableOpacity>
+                        </View>
+                    )}
                 </SafeAreaView>
             </Modal>
         </>
@@ -212,9 +266,13 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
-        paddingHorizontal: 24,
+        paddingHorizontal: 12,
         paddingVertical: 14,
         borderBottomWidth: 1,
+    },
+    modalTitleBlock: {
+        flex: 1,
+        paddingRight: 12,
     },
     modalTitle: {
         fontSize: 18,
@@ -233,7 +291,7 @@ const styles = StyleSheet.create({
         justifyContent: "center",
     },
     searchContainer: {
-        paddingHorizontal: 24,
+        paddingHorizontal: 12,
         paddingTop: 12,
         paddingBottom: 4,
     },
@@ -252,7 +310,7 @@ const styles = StyleSheet.create({
         padding: 0,
     },
     modalList: {
-        paddingHorizontal: 24,
+        paddingHorizontal: 12,
         paddingVertical: 12,
         paddingBottom: 24,
     },
@@ -304,5 +362,50 @@ const styles = StyleSheet.create({
     emptyText: {
         marginTop: 10,
         fontSize: 14,
+    },
+    produtoListFlex: {
+        flex: 1,
+    },
+    modalListNoFooter: {
+        paddingBottom: 24,
+    },
+    produtoFooter: {
+        borderTopWidth: 1,
+        paddingHorizontal: 24,
+        paddingTop: 12,
+    },
+    footerLabel: {
+        fontSize: 12,
+        fontWeight: "600",
+        marginBottom: 6,
+    },
+    footerSelectedName: {
+        fontSize: 15,
+        fontWeight: "700",
+    },
+    footerQtyInput: {
+        borderRadius: 12,
+        borderWidth: 1,
+        height: 48,
+        paddingHorizontal: 12,
+        justifyContent: "center",
+    },
+    footerQtyText: {
+        fontSize: 16,
+        padding: 0,
+    },
+    footerAddButton: {
+        marginTop: 14,
+        height: 52,
+        borderRadius: 12,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+    },
+    footerAddButtonText: {
+        color: COLORS.white,
+        fontSize: 16,
+        fontWeight: "700",
     },
 });

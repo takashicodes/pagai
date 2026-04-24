@@ -7,6 +7,8 @@ import { useProduto } from "@/hooks/useProduto";
 import { COLORS } from "@/styles/global.colors";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack } from "expo-router";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback } from "react";
 import {
     ActivityIndicator,
     FlatList,
@@ -50,6 +52,12 @@ export default function ProdutoScreen() {
         handleSave,
         handleDelete,
     } = useProduto();
+
+    useFocusEffect(
+        useCallback(() => {
+            carregarProdutos();
+        }, [carregarProdutos])
+    );
 
     const renderProduto = ({ item }: { item: ProdutoComUi }) => {
         const temEstoqueBaixo = item.controla_estoque === 1 && item.estoque! <= item.estoque_minimo!;
@@ -251,7 +259,7 @@ const createStyles = () => StyleSheet.create({
     },
 
     header: {
-        paddingVertical: 16,
+        paddingVertical: 6,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.border,
     },
@@ -313,6 +321,7 @@ const createStyles = () => StyleSheet.create({
     clearButton: {
         borderRadius: 12,
         paddingVertical: 12,
+        paddingHorizontal: 14,
         borderWidth: 1,
     },
 

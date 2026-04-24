@@ -1,5 +1,4 @@
 import { Cliente } from "@/database/types/cliente";
-import { Pedido } from "@/database/types/pedido";
 import { COLORS } from "@/styles/global.colors";
 import { Ionicons } from "@expo/vector-icons";
 import { FlatList, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -11,15 +10,12 @@ interface PagamentoModalProps {
     clientes: Cliente[];
     clienteSearch: string;
     mesReferencia: string;
-    pedidosNaoPagos: Pedido[];
     setClienteSearch: (value: string) => void;
     setShowClienteModal: (value: boolean) => void;
     setShowMesModal: (value: boolean) => void;
     handleSelectCliente: (cliente: Cliente) => void;
     handleSelectMes: (mes: string) => void;
     gerarMesesDisponiveis: () => Array<{ label: string; value: string }>;
-    formatarMoeda: (valor?: number) => string;
-    formatarData: (data: string) => string;
 }
 
 export default function PagamentoModal({
@@ -28,15 +24,12 @@ export default function PagamentoModal({
     clientes,
     clienteSearch,
     mesReferencia,
-    pedidosNaoPagos,
     setClienteSearch,
     setShowClienteModal,
     setShowMesModal,
     handleSelectCliente,
     handleSelectMes,
     gerarMesesDisponiveis,
-    formatarMoeda,
-    formatarData,
 }: PagamentoModalProps) {
     const filteredClientes = clientes.filter((cliente) =>
         cliente.nome.toLowerCase().includes(clienteSearch.toLowerCase())
@@ -44,9 +37,17 @@ export default function PagamentoModal({
 
     const mesesDisponiveis = gerarMesesDisponiveis();
 
+    const getInitials = (name: string) => {
+        return name
+            .split(" ")
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part[0]?.toUpperCase())
+            .join("");
+    };
+
     return (
         <>
-            {/* Cliente Modal */}
             <Modal
                 visible={showClienteModal}
                 transparent
@@ -54,50 +55,67 @@ export default function PagamentoModal({
                 onRequestClose={() => setShowClienteModal(false)}
             >
                 <SafeAreaView style={[styles.modalContainer, { backgroundColor: COLORS.background }]}>
-                    <View style={styles.modalHeader}>
-                        <TextInput
-                            placeholder="Buscar cliente"
-                            placeholderTextColor={COLORS.mutedForeground}
-                            value={clienteSearch}
-                            onChangeText={setClienteSearch}
-                            style={[
-                                styles.modalSearchInput,
-                                {
-                                    color: COLORS.foreground,
-                                    backgroundColor: COLORS.card,
-                                    borderColor: COLORS.cardBorder,
-                                },
-                            ]}
-                        />
-                        <TouchableOpacity onPress={() => setShowClienteModal(false)}>
-                            <Ionicons name="close" size={24} color={COLORS.foreground} />
+                    <View style={[styles.modalTop, { borderBottomColor: COLORS.border }]}>
+                        <View style={styles.modalTitleBlock}>
+                            <Text style={[styles.modalTitle, { color: COLORS.foreground }]}>Selecionar cliente</Text>
+                            <Text style={[styles.modalSubtitle, { color: COLORS.mutedForeground }]}>
+                                Escolha quem está quitando o mês
+                            </Text>
+                        </View>
+                        <TouchableOpacity
+                            style={[styles.closeButton, { borderColor: COLORS.cardBorder }]}
+                            onPress={() => setShowClienteModal(false)}
+                        >
+                            <Ionicons name="close" size={20} color={COLORS.foreground} />
                         </TouchableOpacity>
+                    </View>
+
+                    <View style={styles.searchContainer}>
+                        <View style={[styles.searchInputWrapper, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
+                            <Ionicons name="search" size={18} color={COLORS.mutedForeground} />
+                            <TextInput
+                                placeholder="Buscar cliente"
+                                placeholderTextColor={COLORS.mutedForeground}
+                                value={clienteSearch}
+                                onChangeText={setClienteSearch}
+                                style={[styles.modalSearchInput, { color: COLORS.foreground }]}
+                            />
+                        </View>
                     </View>
 
                     <FlatList
                         data={filteredClientes}
+                        ListEmptyComponent={
+                            <View style={styles.emptyContainer}>
+                                <Ionicons name="people-outline" size={36} color={COLORS.mutedForeground} />
+                                <Text style={[styles.emptyText, { color: COLORS.mutedForeground }]}>Nenhum cliente encontrado</Text>
+                            </View>
+                        }
                         renderItem={({ item }) => (
                             <TouchableOpacity
                                 style={[styles.modalItem, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
                                 onPress={() => handleSelectCliente(item)}
                             >
-                                <Text style={[styles.modalItemText, { color: COLORS.foreground }]}>
-                                    {item.nome}
-                                </Text>
-                                {item.celular && (
-                                    <Text style={[styles.modalItemSubtext, { color: COLORS.mutedForeground }]}>
-                                        {item.celular}
+                                <View style={[styles.itemAvatar, { backgroundColor: COLORS.primarySoft }]}>
+                                    <Text style={[styles.itemAvatarText, { color: COLORS.primary }]}>
+                                        {getInitials(item.nome)}
                                     </Text>
-                                )}
+                                </View>
+                                <View style={styles.itemMainInfo}>
+                                    <Text style={[styles.modalItemText, { color: COLORS.foreground }]}>{item.nome}</Text>
+                                    <Text style={[styles.modalItemSubtext, { color: COLORS.mutedForeground }]}>
+                                        {item.celular || item.email || "Sem contato"}
+                                    </Text>
+                                </View>
+                                <Ionicons name="chevron-forward" size={18} color={COLORS.mutedForeground} />
                             </TouchableOpacity>
                         )}
-                        keyExtractor={(item, index) => `${item.id}-${index}`}
+                        keyExtractor={(item) => item.id.toString()}
                         contentContainerStyle={styles.modalList}
                     />
                 </SafeAreaView>
             </Modal>
 
-            {/* Mês Modal */}
             <Modal
                 visible={showMesModal}
                 transparent
@@ -105,95 +123,67 @@ export default function PagamentoModal({
                 onRequestClose={() => setShowMesModal(false)}
             >
                 <SafeAreaView style={[styles.modalContainer, { backgroundColor: COLORS.background }]}>
-                    <View style={styles.modalHeader}>
-                        <Text style={[styles.modalTitle, { color: COLORS.foreground }]}>
-                            Selecione o mês de referência
-                        </Text>
-                        <TouchableOpacity onPress={() => setShowMesModal(false)}>
-                            <Ionicons name="close" size={24} color={COLORS.foreground} />
+                    <View style={[styles.modalTop, { borderBottomColor: COLORS.border }]}>
+                        <View style={styles.modalTitleBlock}>
+                            <Text style={[styles.modalTitle, { color: COLORS.foreground }]}>Mês de referência</Text>
+                            <Text style={[styles.modalSubtitle, { color: COLORS.mutedForeground }]}>
+                                O pagamento será lançado neste período
+                            </Text>
+                        </View>
+                        <TouchableOpacity
+                            style={[styles.closeButton, { borderColor: COLORS.cardBorder }]}
+                            onPress={() => setShowMesModal(false)}
+                        >
+                            <Ionicons name="close" size={20} color={COLORS.foreground} />
                         </TouchableOpacity>
                     </View>
 
                     <FlatList
                         data={mesesDisponiveis}
-                        renderItem={({ item }) => (
-                            <TouchableOpacity
-                                style={[
-                                    styles.modalItem,
-                                    {
-                                        backgroundColor: mesReferencia === item.value ? COLORS.primarySoft : COLORS.card,
-                                        borderColor: mesReferencia === item.value ? COLORS.primary : COLORS.cardBorder,
-                                    },
-                                ]}
-                                onPress={() => handleSelectMes(item.value)}
-                            >
-                                <Text
+                        ListEmptyComponent={
+                            <View style={styles.emptyContainer}>
+                                <Ionicons name="calendar-outline" size={36} color={COLORS.mutedForeground} />
+                                <Text style={[styles.emptyText, { color: COLORS.mutedForeground }]}>Nenhum mês disponível</Text>
+                            </View>
+                        }
+                        renderItem={({ item }) => {
+                            const ativo = mesReferencia === item.value;
+                            return (
+                                <TouchableOpacity
                                     style={[
-                                        styles.modalItemText,
+                                        styles.modalItem,
+                                        styles.mesRow,
                                         {
-                                            color: mesReferencia === item.value ? COLORS.primary : COLORS.foreground,
-                                            fontWeight: mesReferencia === item.value ? "700" : "500",
+                                            backgroundColor: ativo ? COLORS.primarySoft : COLORS.card,
+                                            borderColor: ativo ? COLORS.primary : COLORS.cardBorder,
                                         },
                                     ]}
+                                    onPress={() => handleSelectMes(item.value)}
                                 >
-                                    {item.label}
-                                </Text>
-                                <Text style={[styles.modalItemSubtext, { color: COLORS.mutedForeground }]}>
-                                    {item.value}
-                                </Text>
-                            </TouchableOpacity>
-                        )}
+                                    <View style={styles.itemMainInfo}>
+                                        <Text
+                                            style={[
+                                                styles.modalItemText,
+                                                { color: ativo ? COLORS.primary : COLORS.foreground, fontWeight: ativo ? "700" : "600" },
+                                            ]}
+                                        >
+                                            {item.label}
+                                        </Text>
+                                        <Text style={[styles.modalItemSubtext, { color: COLORS.mutedForeground }]}>{item.value}</Text>
+                                    </View>
+                                    {ativo ? (
+                                        <Ionicons name="checkmark-circle" size={22} color={COLORS.primary} />
+                                    ) : (
+                                        <Ionicons name="chevron-forward" size={18} color={COLORS.mutedForeground} />
+                                    )}
+                                </TouchableOpacity>
+                            );
+                        }}
                         keyExtractor={(item, index) => `${item.value}-${index}`}
                         contentContainerStyle={styles.modalList}
                     />
                 </SafeAreaView>
             </Modal>
-
-            {pedidosNaoPagos.length > 0 && (
-                <Modal
-                    visible={false}
-                    transparent
-                    animationType="slide"
-                    onRequestClose={() => { }}
-                >
-                    <SafeAreaView style={[styles.modalContainer, { backgroundColor: COLORS.background }]}>
-                        <View style={styles.modalHeader}>
-                            <Text style={[styles.modalTitle, { color: COLORS.foreground }]}>
-                                Pedidos a receber
-                            </Text>
-                        </View>
-
-                        <FlatList
-                            data={pedidosNaoPagos}
-                            renderItem={({ item }) => (
-                                <View
-                                    style={[
-                                        styles.modalItem,
-                                        {
-                                            backgroundColor: COLORS.card,
-                                            borderColor: COLORS.cardBorder,
-                                        },
-                                    ]}
-                                >
-                                    <View style={styles.pedidoHeader}>
-                                        <Text style={[styles.modalItemText, { color: COLORS.foreground }]}>
-                                            Pedido #{item.id}
-                                        </Text>
-                                        <Text style={[styles.pedidoValor, { color: COLORS.primary }]}>
-                                            {formatarMoeda(item.total)}
-                                        </Text>
-                                    </View>
-                                    <Text style={[styles.modalItemSubtext, { color: COLORS.mutedForeground }]}>
-                                        {formatarData(item.criado_em)}
-                                    </Text>
-                                </View>
-                            )}
-                            keyExtractor={(item, index) => `${item.id}-${index}`}
-                            contentContainerStyle={styles.modalList}
-                        />
-                    </SafeAreaView>
-                </Modal>
-            )}
         </>
     );
 }
@@ -202,62 +192,99 @@ const styles = StyleSheet.create({
     modalContainer: {
         flex: 1,
     },
-
-    modalHeader: {
+    modalTop: {
         flexDirection: "row",
         alignItems: "center",
-        paddingHorizontal: 24,
-        paddingVertical: 12,
-        gap: 12,
         justifyContent: "space-between",
+        paddingHorizontal: 12,
+        paddingVertical: 14,
+        borderBottomWidth: 1,
     },
-
-    modalTitle: {
-        fontSize: 16,
-        fontWeight: "600",
+    modalTitleBlock: {
         flex: 1,
+        paddingRight: 12,
     },
-
+    modalTitle: {
+        fontSize: 18,
+        fontWeight: "700",
+    },
+    modalSubtitle: {
+        fontSize: 12,
+        marginTop: 2,
+    },
+    closeButton: {
+        width: 34,
+        height: 34,
+        borderRadius: 10,
+        borderWidth: 1,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    searchContainer: {
+        paddingHorizontal: 12,
+        paddingTop: 12,
+        paddingBottom: 4,
+    },
+    searchInputWrapper: {
+        borderWidth: 1,
+        borderRadius: 12,
+        height: 48,
+        paddingHorizontal: 12,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+    },
     modalSearchInput: {
         flex: 1,
-        height: 48,
-        borderRadius: 12,
-        borderWidth: 1,
-        paddingHorizontal: 12,
         fontSize: 16,
+        padding: 0,
     },
-
     modalList: {
-        paddingHorizontal: 24,
+        paddingHorizontal: 12,
         paddingVertical: 12,
+        paddingBottom: 24,
     },
-
     modalItem: {
+        flexDirection: "row",
+        alignItems: "center",
         borderRadius: 12,
         borderWidth: 1,
         paddingHorizontal: 16,
         paddingVertical: 12,
         marginBottom: 8,
+        gap: 10,
     },
-
+    mesRow: {
+        justifyContent: "space-between",
+    },
     modalItemText: {
         fontSize: 16,
-        fontWeight: "500",
+        fontWeight: "600",
     },
-
     modalItemSubtext: {
         fontSize: 13,
         marginTop: 4,
     },
-
-    pedidoHeader: {
-        flexDirection: "row",
-        justifyContent: "space-between",
+    itemAvatar: {
+        width: 40,
+        height: 40,
+        borderRadius: 10,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    itemAvatarText: {
+        fontSize: 13,
+        fontWeight: "700",
+    },
+    itemMainInfo: {
+        flex: 1,
+    },
+    emptyContainer: {
+        paddingTop: 32,
         alignItems: "center",
     },
-
-    pedidoValor: {
+    emptyText: {
+        marginTop: 10,
         fontSize: 14,
-        fontWeight: "700",
     },
 });

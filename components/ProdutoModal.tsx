@@ -170,7 +170,7 @@ export const styles = StyleSheet.create({
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        paddingHorizontal: 24,
+        paddingHorizontal: 12,
         paddingVertical: 16,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.border,
@@ -182,7 +182,7 @@ export const styles = StyleSheet.create({
     },
 
     formContainer: {
-        paddingHorizontal: 24,
+        paddingHorizontal: 12,
         paddingVertical: 16,
         paddingBottom: 40,
     },

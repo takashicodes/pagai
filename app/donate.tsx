@@ -43,72 +43,54 @@ export default function DonateScreen() {
                 contentContainerStyle={styles.content}
                 showsVerticalScrollIndicator={false}
             >
-                <View style={styles.section}>
-                    <Text style={styles.mainTitle}>Ajude a Manter</Text>
-                    <Text style={styles.mainTitle}>Pag.ai Vivo!</Text>
-                </View>
-
-                <View style={styles.descriptionSection}>
-                    <Text style={styles.description}>
-                        Este é um projeto desenvolvido com ❤️ para simplificar o gerenciamento de suas contas a receber.
-                    </Text>
-                    <Text style={styles.description}>
-                        Se você acha o Pag.ai útil, considere apoiar o desenvolvimento com uma doação.
+                <View style={[styles.heroCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
+                    <View style={styles.heroTitleRow}>
+                        <Ionicons name="heart" size={22} color={COLORS.primary} />
+                        <Text style={styles.heroTitle}>Apoie o Pag.ai</Text>
+                    </View>
+                    <Text style={styles.heroSubtitle}>
+                        Sua contribuição ajuda a manter o app ativo e evoluindo com melhorias constantes.
                     </Text>
                 </View>
 
-                <View style={styles.qrContainer}>
-                    <Text style={styles.qrLabel}>Escaneie para Doar</Text>
+                <View style={[styles.pixCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
+                    <Text style={styles.sectionTitle}>Escaneie para doar</Text>
                     <Image
                         source={require("../assets/images/qrCode.png")}
                         style={styles.qrCode}
                         resizeMode="contain"
                     />
-                </View>
-
-                <View style={styles.pixKeyContainer}>
-                    <Text style={styles.pixKeyLabel}>Ou use a chave Pix</Text>
-
-                    <View style={styles.pixKeyBox}>
+                    <View style={[styles.pixKeyBox, { borderColor: COLORS.border }]}>
                         <Text style={styles.pixKeyText} numberOfLines={1}>
                             {PIX_KEY}
                         </Text>
 
-                        <TouchableOpacity onPress={copyPixKey}>
+                        <TouchableOpacity onPress={copyPixKey} style={styles.copyButton}>
                             <Ionicons name="copy-outline" size={20} color={COLORS.primary} />
                         </TouchableOpacity>
                     </View>
                 </View>
 
                 <View style={styles.benefitsSection}>
-                    <Text style={styles.benefitsTitle}>Seus apoios ajudam a:</Text>
-
+                    <Text style={styles.sectionTitle}>Seu apoio ajuda a:</Text>
                     <View style={styles.benefitItem}>
-                        <Ionicons name="checkmark-circle" size={24} color={COLORS.primary} />
-                        <Text style={styles.benefitText}>Manter os servidores online</Text>
+                        <Ionicons name="checkmark-circle" size={20} color={COLORS.primary} />
+                        <Text style={styles.benefitText}>Manter o projeto online e estável</Text>
                     </View>
-
                     <View style={styles.benefitItem}>
-                        <Ionicons name="checkmark-circle" size={24} color={COLORS.primary} />
-                        <Text style={styles.benefitText}>Desenvolver novas funcionalidades</Text>
+                        <Ionicons name="checkmark-circle" size={20} color={COLORS.primary} />
+                        <Text style={styles.benefitText}>Entregar novas funcionalidades</Text>
                     </View>
-
                     <View style={styles.benefitItem}>
-                        <Ionicons name="checkmark-circle" size={24} color={COLORS.primary} />
-                        <Text style={styles.benefitText}>Melhorar a experiência do usuário</Text>
-                    </View>
-
-                    <View style={styles.benefitItem}>
-                        <Ionicons name="checkmark-circle" size={24} color={COLORS.primary} />
-                        <Text style={styles.benefitText}>Corrigir bugs e manter segurança</Text>
+                        <Ionicons name="checkmark-circle" size={20} color={COLORS.primary} />
+                        <Text style={styles.benefitText}>Aprimorar usabilidade, segurança e correções</Text>
                     </View>
                 </View>
 
-
-                <View style={styles.contactSection}>
-                    <Text style={styles.contactTitle}>Precisa de um app?</Text>
+                <View style={[styles.contactSection, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
+                    <Text style={styles.sectionTitle}>Fale com o desenvolvedor</Text>
                     <Text style={styles.contactDescription}>
-                        Desenvolvimento de aplicativos sob medida para seu negócio.
+                        Também desenvolvemos aplicativos sob medida para o seu negócio.
                     </Text>
 
                     <TouchableOpacity style={styles.contactButton} onPress={openWhatsApp}>
@@ -127,10 +109,10 @@ export default function DonateScreen() {
                     </TouchableOpacity>
                 </View>
 
-                <View style={styles.developerSection}>
-                    <Text style={styles.developerTitle}>Desenvolvido por:</Text>
+                <View style={[styles.footerCard, { backgroundColor: COLORS.card, borderColor: COLORS.primary }]}>
+                    <Text style={styles.developerTitle}>Desenvolvido por</Text>
                     <Text style={styles.developerName}>Daniel (Takashi)</Text>
-                    <Text style={styles.thankYou}>Muito Obrigado pelo seu apoio! 🙏</Text>
+                    <Text style={styles.thankYou}>Muito obrigado pelo apoio</Text>
                 </View>
 
                 <View style={{ height: 40 }} />
@@ -160,137 +142,111 @@ const styles = StyleSheet.create({
     },
     content: {
         paddingHorizontal: 16,
-        paddingTop: 32,
+        paddingTop: 20,
         paddingBottom: 16,
     },
-    section: {
-        marginBottom: 32,
+    heroCard: {
+        borderWidth: 1,
+        borderRadius: 14,
+        padding: 16,
+        marginBottom: 16,
     },
-    mainTitle: {
-        fontSize: 32,
+    heroTitleRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        marginBottom: 8,
+    },
+    heroTitle: {
+        fontSize: 22,
         fontWeight: "800",
         color: COLORS.foreground,
-        lineHeight: 40,
     },
-    descriptionSection: {
-        marginBottom: 32,
-    },
-    description: {
-        fontSize: 16,
+    heroSubtitle: {
+        fontSize: 15,
+        lineHeight: 22,
         color: COLORS.mutedForeground,
-        lineHeight: 24,
+    },
+    sectionTitle: {
+        fontSize: 16,
+        fontWeight: "700",
+        color: COLORS.foreground,
         marginBottom: 12,
     },
-    qrContainer: {
+    pixCard: {
         alignItems: "center",
-        marginBottom: 40,
-        paddingVertical: 24,
-        backgroundColor: COLORS.card,
-        borderRadius: 12,
+        paddingVertical: 18,
+        borderRadius: 14,
         borderWidth: 1,
-        borderColor: COLORS.border,
-    },
-    qrLabel: {
-        fontSize: 16,
-        fontWeight: "600",
-        color: COLORS.foreground,
         marginBottom: 16,
     },
     qrCode: {
-        width: 240,
-        height: 240,
+        width: 220,
+        height: 220,
     },
     benefitsSection: {
-        marginBottom: 40,
-    },
-    benefitsTitle: {
-        fontSize: 18,
-        fontWeight: "700",
-        color: COLORS.foreground,
         marginBottom: 16,
     },
     benefitItem: {
         flexDirection: "row",
         alignItems: "center",
-        marginBottom: 16,
+        marginBottom: 12,
     },
     benefitText: {
-        fontSize: 16,
+        fontSize: 15,
         color: COLORS.mutedForeground,
-        marginLeft: 12,
+        marginLeft: 10,
         flex: 1,
     },
-    developerSection: {
+    footerCard: {
         alignItems: "center",
-        paddingVertical: 24,
-        backgroundColor: COLORS.card,
-        borderRadius: 12,
+        paddingVertical: 18,
+        borderRadius: 14,
         borderWidth: 1,
-        borderColor: COLORS.primary,
     },
     developerTitle: {
         fontSize: 14,
         color: COLORS.mutedForeground,
-        marginBottom: 8,
-    },
-    developerName: {
-        fontSize: 24,
-        fontWeight: "700",
-        color: COLORS.primary,
         marginBottom: 4,
     },
+    developerName: {
+        fontSize: 22,
+        fontWeight: "700",
+        color: COLORS.primary,
+    },
     thankYou: {
-        fontSize: 16,
+        fontSize: 14,
         color: COLORS.foreground,
-        marginTop: 12,
-        fontWeight: "600",
+        marginTop: 8,
+        fontWeight: "500",
     },
-
-    pixKeyContainer: {
-        marginBottom: 32,
-    },
-
-    pixKeyLabel: {
-        fontSize: 16,
-        fontWeight: "600",
-        color: COLORS.foreground,
-        marginBottom: 12,
-    },
-
     pixKeyBox: {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
-        backgroundColor: COLORS.card,
+        backgroundColor: COLORS.background,
         borderRadius: 10,
         paddingHorizontal: 12,
-        paddingVertical: 12,
+        paddingVertical: 10,
         borderWidth: 1,
-        borderColor: COLORS.border,
+        marginTop: 12,
+        width: "92%",
     },
-
     pixKeyText: {
         flex: 1,
         marginRight: 10,
         color: COLORS.mutedForeground,
+        fontSize: 13,
     },
-
+    copyButton: {
+        padding: 4,
+    },
     contactSection: {
-        marginBottom: 40,
-        padding: 20,
-        backgroundColor: COLORS.card,
-        borderRadius: 12,
+        marginBottom: 16,
+        padding: 16,
+        borderRadius: 14,
         borderWidth: 1,
-        borderColor: COLORS.border,
     },
-
-    contactTitle: {
-        fontSize: 18,
-        fontWeight: "700",
-        color: COLORS.foreground,
-        marginBottom: 8,
-    },
-
     contactDescription: {
         fontSize: 14,
         color: COLORS.mutedForeground,
@@ -321,7 +277,7 @@ const styles = StyleSheet.create({
         borderColor: COLORS.primary,
         padding: 12,
         borderRadius: 8,
-        marginBottom: 10,
+        marginBottom: 8,
     },
 
     contactButtonSecondaryText: {

@@ -31,8 +31,8 @@ const styles = StyleSheet.create({
         zIndex: 100,
     },
     button: {
-        width: 60,
-        height: 60,
+        width: 54,
+        height: 54,
         borderRadius: 30,
         backgroundColor: COLORS.primary,
         justifyContent: "center",

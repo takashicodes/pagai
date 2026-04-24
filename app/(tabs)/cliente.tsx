@@ -1,12 +1,14 @@
 import ClienteCard from "@/components/ClienteCard";
 import ClienteModal from "@/components/ClienteModal";
+import ExtratoDebitosModal from "@/components/ExtratoDebitosModal";
 import Screen from "@/components/Screen";
 import { useTheme } from "@/contexts/ThemeContext";
 import { formatarMoeda } from "@/helpers/global";
-import { useCliente } from "@/hooks/useCliente";
+import { ClienteComUi, useCliente } from "@/hooks/useCliente";
 import { COLORS } from "@/styles/global.colors";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack } from "expo-router";
+import { useFocusEffect } from "@react-navigation/native";
 import {
     ActivityIndicator,
     FlatList,
@@ -18,6 +20,7 @@ import {
     TouchableOpacity,
     View
 } from "react-native";
+import { useCallback, useState } from "react";
 
 export default function ClienteScreen() {
     const { mode } = useTheme();
@@ -51,6 +54,14 @@ export default function ClienteScreen() {
         handleDelete,
 
     } = useCliente();
+
+    const [extratoCliente, setExtratoCliente] = useState<ClienteComUi | null>(null);
+
+    useFocusEffect(
+        useCallback(() => {
+            carregarClientes();
+        }, [carregarClientes])
+    );
 
     return (
         <>
@@ -123,6 +134,7 @@ export default function ClienteScreen() {
                                 item={item}
                                 handleOpenModal={handleOpenModal}
                                 handleDelete={handleDelete}
+                                onOpenExtrato={setExtratoCliente}
                                 formatarMoeda={formatarMoeda}
                             />
                         )}
@@ -151,6 +163,12 @@ export default function ClienteScreen() {
                     mesesReferenciaCliente={mesesReferenciaCliente}
                     formatarMoeda={formatarMoeda}
                 />
+
+                <ExtratoDebitosModal
+                    visible={extratoCliente != null}
+                    cliente={extratoCliente}
+                    onClose={() => setExtratoCliente(null)}
+                />
             </Screen>
         </>
     );
@@ -162,7 +180,7 @@ const createStyles = () => StyleSheet.create({
     },
 
     header: {
-        paddingVertical: 16,
+        paddingVertical: 12,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.border,
     },
@@ -178,7 +196,7 @@ const createStyles = () => StyleSheet.create({
     },
 
     searchContainer: {
-        paddingVertical: 16,
+        paddingVertical: 12,
     },
 
     searchInputWrapper: {

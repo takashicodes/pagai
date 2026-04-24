@@ -92,6 +92,11 @@ export const ProdutoRepository = {
                 valores.push(atualizarProduto.estoque_minimo);
             }
 
+            if (atualizarProduto.controla_estoque !== undefined) {
+                campos.push("controla_estoque = ?");
+                valores.push(atualizarProduto.controla_estoque ? 1 : 0);
+            }
+
             if (atualizarProduto.valor_unitario !== undefined) {
                 campos.push("valor_unitario = ?");
                 valores.push(atualizarProduto.valor_unitario);

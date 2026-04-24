@@ -3,7 +3,7 @@ import { Pedido } from "@/database/types/pedido";
 import { COLORS } from "@/styles/global.colors";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
-import { FlatList, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { FlatList, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 interface ClienteModalProps {
@@ -77,97 +77,170 @@ export default function ClienteModal({
                     )}
 
                     {activeTab === "cadastro" ? (
-                        <View style={styles.formContainer}>
-                        {/* Name */}
-                        <View style={styles.formGroup}>
-                            <Text style={[styles.label, { color: COLORS.foreground }]}>
-                                Nome do cliente
-                            </Text>
-                            <View style={[styles.inputWrapper, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
-                                <TextInput
-                                    placeholder="Nome completo"
-                                    placeholderTextColor={COLORS.mutedForeground}
-                                    value={formData.nome}
-                                    onChangeText={(value) => setFormData({ ...formData, nome: value })}
-                                    style={[styles.input, { color: COLORS.foreground }]}
-                                />
-                            </View>
-                        </View>
-
-                        {/* Celular */}
-                        <View style={styles.formGroup}>
-                            <Text style={[styles.label, { color: COLORS.foreground }]}>
-                                Celular
-                            </Text>
-                            <View style={[styles.inputWrapper, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
-                                <TextInput
-                                    placeholder="(11) 9999-9999"
-                                    placeholderTextColor={COLORS.mutedForeground}
-                                    value={formData.celular}
-                                    onChangeText={(value) => setFormData({ ...formData, celular: value })}
-                                    style={[styles.input, { color: COLORS.foreground }]}
-                                    keyboardType="phone-pad"
-                                />
-                            </View>
-                        </View>
-
-                        <View style={styles.formGroup}>
-                            <Text style={[styles.label, { color: COLORS.foreground }]}>
-                                WhatsApp
-                            </Text>
-                            <View style={[styles.inputWrapper, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
-                                <TextInput
-                                    placeholder="(11) 9999-9999"
-                                    placeholderTextColor={COLORS.mutedForeground}
-                                    value={formData.whatsapp}
-                                    onChangeText={(value) => setFormData({ ...formData, whatsapp: value })}
-                                    style={[styles.input, { color: COLORS.foreground }]}
-                                    keyboardType="phone-pad"
-                                />
-                            </View>
-                        </View>
-
-                        <View style={styles.formGroup}>
-                            <Text style={[styles.label, { color: COLORS.foreground }]}>
-                                E-mail
-                            </Text>
-                            <View style={[styles.inputWrapper, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
-                                <TextInput
-                                    placeholder="email@exemplo.com"
-                                    placeholderTextColor={COLORS.mutedForeground}
-                                    value={formData.email}
-                                    onChangeText={(value) => setFormData({ ...formData, email: value })}
-                                    style={[styles.input, { color: COLORS.foreground }]}
-                                    keyboardType="email-address"
-                                />
-                            </View>
-                        </View>
-
-                        <View style={styles.formGroup}>
-                            <Text style={[styles.label, { color: COLORS.foreground }]}>
-                                Limite de crédito (R$)
-                            </Text>
-                            <View style={[styles.inputWrapper, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
-                                <TextInput
-                                    placeholder="0,00"
-                                    placeholderTextColor={COLORS.mutedForeground}
-                                    value={formData.limite?.toString()}
-                                    onChangeText={(value) => setFormData({ ...formData, limite: value ? parseFloat(value) : undefined })}
-                                    style={[styles.input, { color: COLORS.foreground }]}
-                                    keyboardType="decimal-pad"
-                                />
-                            </View>
-                        </View>
-
-                        <TouchableOpacity
-                            style={[styles.saveButton, { backgroundColor: COLORS.primary }]}
-                            onPress={handleSave}
+                        <ScrollView
+                            style={styles.formContainer}
+                            contentContainerStyle={styles.formContent}
+                            showsVerticalScrollIndicator={false}
+                            keyboardShouldPersistTaps="handled"
                         >
-                            <Text style={[styles.saveButtonText, { color: COLORS.white }]}>
-                                {editingId ? "Atualizar" : "Adicionar"}
-                            </Text>
-                        </TouchableOpacity>
-                        </View>
+                            {/* Name */}
+                            <View style={styles.formGroup}>
+                                <Text style={[styles.label, { color: COLORS.foreground }]}>
+                                    Nome do cliente
+                                </Text>
+                                <View style={[styles.inputWrapper, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
+                                    <TextInput
+                                        placeholder="Nome completo"
+                                        placeholderTextColor={COLORS.mutedForeground}
+                                        value={formData.nome}
+                                        onChangeText={(value) => setFormData({ ...formData, nome: value })}
+                                        style={[styles.input, { color: COLORS.foreground }]}
+                                    />
+                                </View>
+                            </View>
+
+                            {/* Celular */}
+                            <View style={styles.formGroup}>
+                                <Text style={[styles.label, { color: COLORS.foreground }]}>
+                                    Celular
+                                </Text>
+                                <View style={[styles.inputWrapper, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
+                                    <TextInput
+                                        placeholder="(11) 9999-9999"
+                                        placeholderTextColor={COLORS.mutedForeground}
+                                        value={formData.celular}
+                                        onChangeText={(value) => setFormData({ ...formData, celular: value })}
+                                        style={[styles.input, { color: COLORS.foreground }]}
+                                        keyboardType="phone-pad"
+                                    />
+                                </View>
+                            </View>
+
+                            <View style={styles.formGroup}>
+                                <Text style={[styles.label, { color: COLORS.foreground }]}>
+                                    WhatsApp
+                                </Text>
+                                <View style={[styles.inputWrapper, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
+                                    <TextInput
+                                        placeholder="(11) 9999-9999"
+                                        placeholderTextColor={COLORS.mutedForeground}
+                                        value={formData.whatsapp}
+                                        onChangeText={(value) => setFormData({ ...formData, whatsapp: value })}
+                                        style={[styles.input, { color: COLORS.foreground }]}
+                                        keyboardType="phone-pad"
+                                    />
+                                </View>
+                            </View>
+
+                            <View style={styles.formGroup}>
+                                <Text style={[styles.label, { color: COLORS.foreground }]}>
+                                    E-mail
+                                </Text>
+                                <View style={[styles.inputWrapper, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
+                                    <TextInput
+                                        placeholder="email@exemplo.com"
+                                        placeholderTextColor={COLORS.mutedForeground}
+                                        value={formData.email}
+                                        onChangeText={(value) => setFormData({ ...formData, email: value })}
+                                        style={[styles.input, { color: COLORS.foreground }]}
+                                        keyboardType="email-address"
+                                    />
+                                </View>
+                            </View>
+
+                            <View style={styles.formGroup}>
+                                <Text style={[styles.label, { color: COLORS.foreground }]}>
+                                    Limite de crédito (R$)
+                                </Text>
+                                <View style={[styles.inputWrapper, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
+                                    <TextInput
+                                        placeholder="0,00"
+                                        placeholderTextColor={COLORS.mutedForeground}
+                                        value={formData.limite?.toString()}
+                                        onChangeText={(value) => setFormData({ ...formData, limite: value ? parseFloat(value) : undefined })}
+                                        style={[styles.input, { color: COLORS.foreground }]}
+                                        keyboardType="decimal-pad"
+                                    />
+                                </View>
+                            </View>
+
+                            <View style={styles.formGroup}>
+                                <Text style={[styles.label, { color: COLORS.foreground }]}>Cliente ativo</Text>
+                                <View style={styles.toggleRow}>
+                                    <TouchableOpacity
+                                        style={[
+                                            styles.toggleButton,
+                                            {
+                                                backgroundColor: formData.ativo === 1 ? COLORS.primarySoft : COLORS.card,
+                                                borderColor: formData.ativo === 1 ? COLORS.primary : COLORS.cardBorder,
+                                            },
+                                        ]}
+                                        onPress={() => setFormData({ ...formData, ativo: 1 })}
+                                    >
+                                        <Text style={{ color: formData.ativo === 1 ? COLORS.primary : COLORS.foreground, fontWeight: "600" }}>
+                                            Ativo
+                                        </Text>
+                                    </TouchableOpacity>
+                                    <TouchableOpacity
+                                        style={[
+                                            styles.toggleButton,
+                                            {
+                                                backgroundColor: formData.ativo === 0 ? COLORS.destructive + "15" : COLORS.card,
+                                                borderColor: formData.ativo === 0 ? COLORS.destructive : COLORS.cardBorder,
+                                            },
+                                        ]}
+                                        onPress={() => setFormData({ ...formData, ativo: 0 })}
+                                    >
+                                        <Text style={{ color: formData.ativo === 0 ? COLORS.destructive : COLORS.foreground, fontWeight: "600" }}>
+                                            Inativo
+                                        </Text>
+                                    </TouchableOpacity>
+                                </View>
+                            </View>
+
+                            <View style={styles.formGroup}>
+                                <Text style={[styles.label, { color: COLORS.foreground }]}>Situação financeira</Text>
+                                <View style={styles.toggleRow}>
+                                    <TouchableOpacity
+                                        style={[
+                                            styles.toggleButton,
+                                            {
+                                                backgroundColor: formData.situacao === 0 ? COLORS.success + "15" : COLORS.card,
+                                                borderColor: formData.situacao === 0 ? COLORS.success : COLORS.cardBorder,
+                                            },
+                                        ]}
+                                        onPress={() => setFormData({ ...formData, situacao: 0 })}
+                                    >
+                                        <Text style={{ color: formData.situacao === 0 ? COLORS.success : COLORS.foreground, fontWeight: "600" }}>
+                                            Em dia
+                                        </Text>
+                                    </TouchableOpacity>
+                                    <TouchableOpacity
+                                        style={[
+                                            styles.toggleButton,
+                                            {
+                                                backgroundColor: formData.situacao === 1 ? COLORS.warning + "20" : COLORS.card,
+                                                borderColor: formData.situacao === 1 ? COLORS.warning : COLORS.cardBorder,
+                                            },
+                                        ]}
+                                        onPress={() => setFormData({ ...formData, situacao: 1 })}
+                                    >
+                                        <Text style={{ color: formData.situacao === 1 ? COLORS.warning : COLORS.foreground, fontWeight: "600" }}>
+                                            Irregular
+                                        </Text>
+                                    </TouchableOpacity>
+                                </View>
+                            </View>
+
+                            <TouchableOpacity
+                                style={[styles.saveButton, { backgroundColor: COLORS.primary }]}
+                                onPress={handleSave}
+                            >
+                                <Text style={[styles.saveButtonText, { color: COLORS.white }]}>
+                                    {editingId ? "Atualizar" : "Adicionar"}
+                                </Text>
+                            </TouchableOpacity>
+                        </ScrollView>
                     ) : (
                         <View style={styles.pedidosContainer}>
                             <Text style={[styles.label, { color: COLORS.foreground }]}>Filtrar por mês de referência</Text>
@@ -238,7 +311,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        paddingHorizontal: 24,
+        paddingHorizontal: 12,
         paddingVertical: 16,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.border,
@@ -252,7 +325,7 @@ const styles = StyleSheet.create({
     tabContainer: {
         flexDirection: "row",
         gap: 8,
-        paddingHorizontal: 24,
+        paddingHorizontal: 12,
         paddingTop: 12,
     },
 
@@ -277,8 +350,11 @@ const styles = StyleSheet.create({
 
     formContainer: {
         flex: 1,
-        paddingHorizontal: 24,
+        paddingHorizontal: 12,
         paddingVertical: 16,
+    },
+    formContent: {
+        paddingBottom: 70,
     },
 
     formGroup: {
@@ -303,6 +379,17 @@ const styles = StyleSheet.create({
         fontSize: 16,
         padding: 0,
     },
+    toggleRow: {
+        flexDirection: "row",
+        gap: 8,
+    },
+    toggleButton: {
+        flex: 1,
+        borderWidth: 1,
+        borderRadius: 10,
+        paddingVertical: 10,
+        alignItems: "center",
+    },
 
     saveButton: {
         height: 48,
@@ -318,21 +405,23 @@ const styles = StyleSheet.create({
     },
 
     pedidosContainer: {
-        flex: 1,
         paddingHorizontal: 24,
         paddingVertical: 16,
     },
 
     filtroMesContainer: {
-        paddingBottom: 12,
+        paddingBottom: 8,
         gap: 8,
+        alignItems: "center",
     },
 
     filtroMesChip: {
         borderWidth: 1,
         borderRadius: 999,
         paddingHorizontal: 12,
-        paddingVertical: 8,
+        paddingVertical: 5,
+        height: 32,
+        justifyContent: "center",
     },
 
     emptyPedidos: {

@@ -8,6 +8,8 @@ import { NovoPagamento, Pagamento } from "@/database/types/pagamento";
 import { Pedido } from "@/database/types/pedido";
 import { formatarMesReferencia } from "@/helpers/global";
 import { useCallback, useEffect, useState } from "react";
+import { normalizarMesReferencia } from "@/helpers/global";
+import { Alert } from "react-native";
 
 export interface ClienteComDebito extends Cliente {
     debitoAtual?: number;
@@ -27,7 +29,11 @@ export const usePagamento = () => {
     const [valorPagamento, setValorPagamento] = useState("");
     const [desconto, setDesconto] = useState("");
     const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
+    const [pagamentosRealizados, setPagamentosRealizados] = useState<Pagamento[]>([]);
     const [pedidosNaoPagos, setPedidosNaoPagos] = useState<Pedido[]>([]);
+    const [showPagamentosModal, setShowPagamentosModal] = useState(false);
+    const [pagamentoMesFiltro, setPagamentoMesFiltro] = useState("");
+    const [pagamentoClienteFiltro, setPagamentoClienteFiltro] = useState("");
 
     const limparFormulario = () => {
         setClienteSelecionado(null);
@@ -49,6 +55,7 @@ export const usePagamento = () => {
                 debito: PedidoRepository.obterDebitoAtual(cliente.id),
             }));
             setClientes(clientesComDebito);
+            setPagamentosRealizados(PagamentoRepository.listar());
         } catch (err) {
             console.error("Erro ao carregar clientes:", err);
             status.error("Não foi possível carregar os clientes");
@@ -117,6 +124,11 @@ export const usePagamento = () => {
             return;
         }
 
+        if (pedidosNaoPagos.length === 0) {
+            status.error("Não há valores pendentes para este cliente no mês selecionado");
+            return;
+        }
+
         const valor = parseFloat(valorPagamento) || 0;
         if (valor <= 0) {
             status.error("Insira um valor válido");
@@ -153,6 +165,7 @@ export const usePagamento = () => {
             setDesconto("");
             carregarClientes();
             handleSelectCliente(clienteSelecionado);
+            setPagamentosRealizados(PagamentoRepository.listar());
         } catch (err: any) {
             console.error("Erro ao registrar pagamento:", err);
             status.error(err.message || "Erro ao registrar pagamento");
@@ -197,13 +210,71 @@ export const usePagamento = () => {
         return pedidosNaoPagos.reduce((acc, pedido) => acc + (pedido.total || 0), 0);
     };
 
+    const carregarPagamentos = () => {
+        setPagamentosRealizados(PagamentoRepository.listar());
+    };
+
+    const handleExcluirPagamento = (pagamentoId: number) => {
+        Alert.alert(
+            "Excluir pagamento",
+            "Tem certeza que deseja excluir este pagamento?",
+            [
+                { text: "Cancelar", style: "cancel" },
+                {
+                    text: "Excluir",
+                    style: "destructive",
+                    onPress: () => {
+                        try {
+                            PagamentoRepository.deletar(pagamentoId);
+                            carregarPagamentos();
+                            if (clienteSelecionado) {
+                                handleSelectCliente(clienteSelecionado);
+                            }
+                            carregarClientes();
+                            status.success("Pagamento excluído com sucesso");
+                        } catch (err) {
+                            status.error("Não foi possível excluir o pagamento");
+                        }
+                    },
+                },
+            ]
+        );
+    };
+
+    const pagamentosFiltrados = pagamentosRealizados.filter((pagamento) => {
+        const matchMes = pagamentoMesFiltro
+            ? normalizarMesReferencia(pagamento.mes) === normalizarMesReferencia(pagamentoMesFiltro)
+            : true;
+        const nomeCliente = ((pagamento.cliente as any)?.nome || "").toLowerCase();
+        const matchCliente = pagamentoClienteFiltro
+            ? nomeCliente.includes(pagamentoClienteFiltro.toLowerCase())
+            : true;
+        return matchMes && matchCliente;
+    });
+
+    const gerarMesesPagamentos = () => {
+        const meses = new Map<string, string>();
+        for (const pagamento of pagamentosRealizados) {
+            const mesNormalizado = normalizarMesReferencia(pagamento.mes);
+            if (mesNormalizado && !meses.has(mesNormalizado)) {
+                meses.set(mesNormalizado, mesNormalizado);
+            }
+        }
+        return Array.from(meses.values());
+    };
+
     return {
         // dados
         clientes: filteredClientes,
         clienteSelecionado,
         mesReferencia,
         pagamentos,
+        pagamentosRealizados: pagamentosFiltrados,
         pedidosNaoPagos,
+        showPagamentosModal,
+        pagamentoMesFiltro,
+        pagamentoClienteFiltro,
+        mesesPagamentos: gerarMesesPagamentos(),
 
         // estados de UI
         loading,
@@ -219,9 +290,14 @@ export const usePagamento = () => {
         setValorPagamento,
         setDesconto,
         setRefreshing,
+        setShowPagamentosModal,
+        setPagamentoMesFiltro,
+        setPagamentoClienteFiltro,
 
         // ações
         carregarClientes,
+        carregarPagamentos,
+        handleExcluirPagamento,
         handleSelectCliente,
         handleSelectMes,
         handleConfirmarPagamento,

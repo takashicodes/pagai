@@ -18,7 +18,7 @@ export default function TabLayout() {
                     tabBarStyle: [
                         styles.tabBar,
                         {
-                            backgroundColor: COLORS.card,
+                            backgroundColor: mode === "dark" ? COLORS.surface : COLORS.card,
                             borderColor: COLORS.border,
                         },
                     ],
@@ -70,7 +70,7 @@ export default function TabLayout() {
                         title: "Produtos",
                         tabBarIcon: ({ color, size }) => (
                             <View style={styles.pedidoIconContainer}>
-                                <Ionicons name="receipt" size={size} color={color} />
+                                <Ionicons name="cube" size={size} color={color} />
                             </View>
                         ),
                     }}

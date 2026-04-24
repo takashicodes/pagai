@@ -1,13 +1,17 @@
 import PedidoModal from "@/components/PedidoModal";
+import Screen from "@/components/Screen";
 import { useTheme } from "@/contexts/ThemeContext";
 import { usePdv } from "@/hooks/usePdv";
 import { COLORS } from "@/styles/global.colors";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack } from "expo-router";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback } from "react";
 import {
     ActivityIndicator,
     FlatList,
     Modal,
+    RefreshControl,
     ScrollView,
     StatusBar,
     StyleSheet,
@@ -32,10 +36,12 @@ export default function PdvScreen() {
         pedidoMesFiltro,
         pedidoClienteFiltro,
         editingPedidoId,
+        editingPedidoSituacao,
         mesesPedidos,
 
         // estados de UI
         loading,
+        refreshing,
         showClienteModal,
         showProdutoModal,
         clienteSearch,
@@ -44,6 +50,7 @@ export default function PdvScreen() {
 
         // setters
         setPedido,
+        setRefreshing,
         setClienteSearch,
         setProdutoSearch,
         setQuantidadeInput,
@@ -55,6 +62,7 @@ export default function PdvScreen() {
         setPedidoClienteFiltro,
 
         // ações
+        carregarDados,
         carregarPedidos,
         handleSelectCliente,
         handleAdicionarProduto,
@@ -72,6 +80,21 @@ export default function PdvScreen() {
         formatarMoeda,
     } = usePdv();
 
+    useFocusEffect(
+        useCallback(() => {
+            carregarDados();
+        }, [carregarDados])
+    );
+
+    const showLimparPedidoHeader =
+        !!editingPedidoId ||
+        !!pedido.cliente ||
+        pedido.itens.length > 0 ||
+        pedido.desconto > 0 ||
+        !!selectedProduto ||
+        (quantidadeInput.trim() !== "" && quantidadeInput.trim() !== "1");
+    const isPedidoPagoEmEdicao = editingPedidoSituacao === 1;
+
     if (loading) {
         return (
             <SafeAreaView style={[styles.container, { backgroundColor: COLORS.background }]}>
@@ -86,26 +109,55 @@ export default function PdvScreen() {
         <>
             <StatusBar barStyle={mode === "dark" ? "light-content" : "dark-content"} backgroundColor={COLORS.background} />
             <Stack.Screen options={{ headerShown: false }} />
-            <SafeAreaView style={[styles.container, { backgroundColor: COLORS.background }]}>
-                {/* Header */}
+            <Screen style={[styles.container, { backgroundColor: COLORS.background }]}>
                 <View style={styles.header}>
-                    <Text style={[styles.headerTitle, { color: COLORS.foreground }]}>
-                        PDV simples
-                    </Text>
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                        <Text style={[styles.headerTitle, { color: COLORS.foreground }]}>
+                            PDV simples
+                        </Text>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                            {showLimparPedidoHeader && (
+                                <TouchableOpacity
+                                    style={[{ borderColor: COLORS.cardBorder }]}
+                                    onPress={limparFormularioPedido}
+                                >
+                                    <Ionicons name="close-circle-outline" size={32} color={COLORS.destructive} />
+                                </TouchableOpacity>
+                            )}
+                            <TouchableOpacity
+                                style={[styles.floatingPedidosButton,]}
+                                onPress={() => {
+                                    carregarPedidos();
+                                    setShowPedidosModal(true);
+                                }}
+                            >
+                                <Ionicons name="list" size={32} color={mode === "dark" ? COLORS.white : COLORS.primary} />
+                            </TouchableOpacity>
+                        </View>
+                    </View>
                     <Text style={[styles.headerSubtitle, { color: COLORS.mutedForeground }]}>
                         Monte o pedido em poucos toques e lance no fiado.
                     </Text>
                 </View>
 
-                {/* Content */}
-                <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-                    {/* New Order Section */}
+                <ScrollView
+                    style={styles.content}
+                    showsVerticalScrollIndicator={false}
+                    refreshControl={
+                        <RefreshControl
+                            refreshing={refreshing}
+                            onRefresh={() => {
+                                setRefreshing(true);
+                                carregarDados();
+                            }}
+                        />
+                    }
+                >
                     <View style={styles.section}>
                         <Text style={[styles.sectionTitle, { color: COLORS.foreground }]}>
                             {editingPedidoId ? `Editando pedido #${editingPedidoId}` : "Novo pedido"}
                         </Text>
 
-                        {/* Cliente Selector */}
                         <TouchableOpacity
                             style={[styles.selectorButton, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
                             onPress={() => setShowClienteModal(true)}
@@ -128,7 +180,6 @@ export default function PdvScreen() {
                             <Ionicons name="chevron-down" size={24} color={COLORS.mutedForeground} />
                         </TouchableOpacity>
 
-                        {/* Product Selector */}
                         <TouchableOpacity
                             style={[styles.selectorButton, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
                             onPress={() => setShowProdutoModal(true)}
@@ -150,37 +201,8 @@ export default function PdvScreen() {
                             </View>
                             <Ionicons name="chevron-down" size={24} color={COLORS.mutedForeground} />
                         </TouchableOpacity>
-
-                        {/* Quantity Input */}
-                        <View style={styles.quantityContainer}>
-                            <View style={styles.quantityInputWrapper}>
-                                <Text style={[styles.label, { color: COLORS.mutedForeground }]}>
-                                    Quantidade
-                                </Text>
-                                <View style={[styles.inputWithButton, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
-                                    <TextInput
-                                        placeholder="1"
-                                        value={quantidadeInput}
-                                        onChangeText={setQuantidadeInput}
-                                        style={[styles.quantityInput, { color: COLORS.foreground }]}
-                                        keyboardType="decimal-pad"
-                                    />
-                                </View>
-                            </View>
-
-                            <TouchableOpacity
-                                style={[styles.addItemButton, { backgroundColor: COLORS.primarySoft }]}
-                                onPress={handleAdicionarProduto}
-                            >
-                                <Ionicons name="add" size={24} color={COLORS.primary} />
-                                <Text style={[styles.addItemButtonText, { color: COLORS.primary }]}>
-                                    Adicionar item
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
                     </View>
 
-                    {/* Order Items */}
                     {pedido.itens.length > 0 && (
                         <View style={styles.section}>
                             <Text style={[styles.sectionTitle, { color: COLORS.foreground }]}>
@@ -238,7 +260,6 @@ export default function PdvScreen() {
                                 </View>
                             ))}
 
-                            {/* Discount */}
                             <View style={styles.discountSection}>
                                 <Text style={[styles.label, { color: COLORS.foreground }]}>
                                     Desconto (R$)
@@ -254,7 +275,6 @@ export default function PdvScreen() {
                                 </View>
                             </View>
 
-                            {/* Summary */}
                             <View style={[styles.summaryCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
                                 <View style={styles.summaryRow}>
                                     <Text style={[styles.summaryLabel, { color: COLORS.mutedForeground }]}>
@@ -284,28 +304,19 @@ export default function PdvScreen() {
                                 </View>
                             </View>
 
-                            {/* Finalize Button */}
                             <TouchableOpacity
-                                style={[styles.finalizeButton, { backgroundColor: COLORS.primary }]}
+                                style={[
+                                    styles.finalizeButton,
+                                    { backgroundColor: isPedidoPagoEmEdicao ? COLORS.primaryDark : COLORS.primary },
+                                ]}
                                 onPress={handleFinalizarPedido}
+                                disabled={isPedidoPagoEmEdicao}
                             >
                                 <Ionicons name="receipt" size={20} color={COLORS.white} />
                                 <Text style={[styles.finalizeButtonText, { color: COLORS.white }]}>
-                                    Finalizar pedido
+                                    {isPedidoPagoEmEdicao ? "Pedido pago (bloqueado)" : "Finalizar pedido"}
                                 </Text>
                             </TouchableOpacity>
-
-                            {editingPedidoId && (
-                                <TouchableOpacity
-                                    style={[styles.clearEditButton, { borderColor: COLORS.cardBorder, backgroundColor: COLORS.card }]}
-                                    onPress={limparFormularioPedido}
-                                >
-                                    <Ionicons name="close-circle-outline" size={18} color={COLORS.foreground} />
-                                    <Text style={[styles.clearEditButtonText, { color: COLORS.foreground }]}>
-                                        Cancelar edição
-                                    </Text>
-                                </TouchableOpacity>
-                            )}
                         </View>
                     )}
 
@@ -322,15 +333,6 @@ export default function PdvScreen() {
                     )}
                 </ScrollView>
 
-                <TouchableOpacity
-                    style={[styles.floatingPedidosButton, { backgroundColor: COLORS.primary }]}
-                    onPress={() => {
-                        carregarPedidos();
-                        setShowPedidosModal(true);
-                    }}
-                >
-                    <Ionicons name="list" size={22} color={COLORS.white} />
-                </TouchableOpacity>
 
                 <Modal
                     visible={showPedidosModal}
@@ -387,7 +389,7 @@ export default function PdvScreen() {
                         <FlatList
                             data={pedidosRealizados}
                             keyExtractor={(item) => item.id.toString()}
-                            contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
+                            contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 24 }}
                             ListEmptyComponent={
                                 <Text style={{ color: COLORS.mutedForeground, textAlign: "center", marginTop: 24 }}>
                                     Nenhum pedido encontrado.
@@ -432,15 +434,18 @@ export default function PdvScreen() {
                     clienteSearch={clienteSearch}
                     produtoSearch={produtoSearch}
                     selectedProduto={selectedProduto}
+                    quantidadeInput={quantidadeInput}
                     setClienteSearch={setClienteSearch}
                     setProdutoSearch={setProdutoSearch}
                     setSelectedProduto={setSelectedProduto}
+                    setQuantidadeInput={setQuantidadeInput}
                     setShowClienteModal={setShowClienteModal}
                     setShowProdutoModal={setShowProdutoModal}
                     handleSelectCliente={handleSelectCliente}
+                    handleAdicionarProduto={handleAdicionarProduto}
                     formatarMoeda={formatarMoeda}
                 />
-            </SafeAreaView>
+            </Screen>
         </>
     );
 }
@@ -457,8 +462,7 @@ const createStyles = () => StyleSheet.create({
     },
 
     header: {
-        paddingHorizontal: 24,
-        paddingVertical: 16,
+        paddingVertical: 6,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.border,
     },
@@ -478,7 +482,6 @@ const createStyles = () => StyleSheet.create({
     },
 
     section: {
-        paddingHorizontal: 24,
         paddingVertical: 16,
     },
 
@@ -525,47 +528,10 @@ const createStyles = () => StyleSheet.create({
         fontWeight: "600",
     },
 
-    quantityContainer: {
-        gap: 12,
-    },
-
-    quantityInputWrapper: {
-        flex: 1,
-    },
-
     label: {
         fontSize: 12,
         fontWeight: "600",
         marginBottom: 8,
-    },
-
-    inputWithButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        borderRadius: 12,
-        borderWidth: 1,
-        paddingHorizontal: 12,
-        height: 48,
-    },
-
-    quantityInput: {
-        flex: 1,
-        fontSize: 16,
-        padding: 0,
-    },
-
-    addItemButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        paddingVertical: 12,
-        borderRadius: 12,
-        gap: 8,
-    },
-
-    addItemButtonText: {
-        fontSize: 14,
-        fontWeight: "600",
     },
 
     itemCard: {
@@ -668,21 +634,6 @@ const createStyles = () => StyleSheet.create({
         fontSize: 16,
         fontWeight: "600",
     },
-    clearEditButton: {
-        marginTop: 10,
-        height: 48,
-        borderRadius: 12,
-        borderWidth: 1,
-        alignItems: "center",
-        justifyContent: "center",
-        flexDirection: "row",
-        gap: 6,
-        marginBottom: 24,
-    },
-    clearEditButtonText: {
-        fontSize: 14,
-        fontWeight: "600",
-    },
 
     emptyState: {
         paddingVertical: 60,
@@ -757,15 +708,11 @@ const createStyles = () => StyleSheet.create({
     },
 
     floatingPedidosButton: {
-        position: "absolute",
-        right: 24,
-        bottom: 96,
-        width: 56,
-        height: 56,
+        width: 38,
+        height: 38,
         borderRadius: 28,
         alignItems: "center",
         justifyContent: "center",
-        elevation: 6,
     },
 
     modalPedidosContainer: {
@@ -773,7 +720,7 @@ const createStyles = () => StyleSheet.create({
     },
 
     modalPedidosHeader: {
-        paddingHorizontal: 24,
+        paddingHorizontal: 12,
         paddingVertical: 14,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.border,
@@ -788,7 +735,7 @@ const createStyles = () => StyleSheet.create({
     },
 
     modalPedidosFilters: {
-        paddingHorizontal: 24,
+        paddingHorizontal: 12,
         paddingTop: 12,
         paddingBottom: 8,
     },

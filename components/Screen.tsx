@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        padding: 10,
+        padding: 12,
         zIndex: 1,
     },
 });

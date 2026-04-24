@@ -6,6 +6,8 @@ export interface Cliente {
     whatsapp?: string;
     limite?: number;
     debito?: number;
+    ativo?: number;
+    situacao?: number;
     ultima_compra?: string;
     criado_em: string;
     atualizado_em?: string;

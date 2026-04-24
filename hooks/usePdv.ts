@@ -34,6 +34,7 @@ export const usePdv = () => {
     const [clientes, setClientes] = useState<Cliente[]>([]);
     const [produtos, setProdutos] = useState<Produto[]>([]);
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
 
     const [showClienteModal, setShowClienteModal] = useState(false);
     const [showProdutoModal, setShowProdutoModal] = useState(false);
@@ -46,6 +47,7 @@ export const usePdv = () => {
     const [pedidoMesFiltro, setPedidoMesFiltro] = useState("");
     const [pedidoClienteFiltro, setPedidoClienteFiltro] = useState("");
     const [editingPedidoId, setEditingPedidoId] = useState<number | null>(null);
+    const [editingPedidoSituacao, setEditingPedidoSituacao] = useState<number | null>(null);
 
     const limparFormularioPedido = () => {
         setPedido({
@@ -54,6 +56,7 @@ export const usePdv = () => {
             desconto: 0,
         });
         setEditingPedidoId(null);
+        setEditingPedidoSituacao(null);
         setSelectedProduto(null);
         setQuantidadeInput("1");
     };
@@ -71,6 +74,7 @@ export const usePdv = () => {
             status.error("Não foi possível carregar os dados");
         } finally {
             setLoading(false);
+            setRefreshing(false);
         }
     }, []);
 
@@ -79,6 +83,14 @@ export const usePdv = () => {
     }, [carregarDados]);
 
     const handleSelectCliente = (cliente: Cliente) => {
+        if (cliente.ativo === 0) {
+            status.error("Cliente inativo não pode ser selecionado");
+            return;
+        }
+        if (cliente.situacao === 1) {
+            status.error("Cliente irregular não pode ser selecionado");
+            return;
+        }
         setPedido({ ...pedido, cliente });
         setShowClienteModal(false);
         setClienteSearch("");
@@ -122,6 +134,11 @@ export const usePdv = () => {
     };
 
     const handleFinalizarPedido = async () => {
+        if (editingPedidoSituacao === 1) {
+            status.error("Pedidos pagos não podem ser editados");
+            return;
+        }
+
         if (!pedido.cliente) {
             status.error("Selecione um cliente");
             return;
@@ -183,7 +200,8 @@ export const usePdv = () => {
         const clienteDoPedido = clientes.find((cliente) => cliente.id === (pedidoDb.cliente as any).id) || null;
         const itensPedido = (pedidoDb.itens || [])
             .map((item: any) => {
-                const produtoDoItem = produtos.find((produto) => produto.id === Number(item.produto));
+                const produtoId = Number(item?.produto?.id);
+                const produtoDoItem = produtos.find((produto) => produto.id === produtoId);
                 if (!produtoDoItem) return null;
                 return {
                     produto: produtoDoItem,
@@ -198,6 +216,7 @@ export const usePdv = () => {
             desconto: pedidoDb.desconto || 0,
         });
         setEditingPedidoId(pedidoDb.id);
+        setEditingPedidoSituacao(pedidoDb.situacao);
         setShowPedidosModal(false);
         status.success(`Pedido #${pedidoDb.id} carregado para edição`);
     };
@@ -269,10 +288,12 @@ export const usePdv = () => {
         pedidoMesFiltro,
         pedidoClienteFiltro,
         editingPedidoId,
+        editingPedidoSituacao,
         mesesPedidos: gerarMesesPedidos(),
 
         // estados de UI
         loading,
+        refreshing,
         showClienteModal,
         showProdutoModal,
         clienteSearch,
@@ -281,6 +302,7 @@ export const usePdv = () => {
 
         // setters
         setPedido,
+        setRefreshing,
         setClienteSearch,
         setProdutoSearch,
         setQuantidadeInput,

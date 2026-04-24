@@ -29,6 +29,8 @@ export const useCliente = () => {
         whatsapp: "",
         limite: undefined,
         debito: undefined,
+        ativo: 1,
+        situacao: 0,
     });
 
     const carregarClientes = useCallback(async () => {
@@ -63,6 +65,8 @@ export const useCliente = () => {
             whatsapp: "",
             limite: undefined,
             debito: undefined,
+            ativo: 1,
+            situacao: 0,
         });
         setEditingId(null);
         setClientePedidos([]);
@@ -90,6 +94,8 @@ export const useCliente = () => {
                 whatsapp: cliente.whatsapp,
                 limite: cliente.limite,
                 debito: cliente.debito,
+                ativo: cliente.ativo ?? 1,
+                situacao: cliente.situacao ?? 0,
             });
             setEditingId(cliente.id);
             carregarPedidosCliente(cliente.id);

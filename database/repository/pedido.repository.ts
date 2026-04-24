@@ -1,8 +1,76 @@
+import { normalizarMesReferencia } from "@/helpers/global";
 import { database } from "..";
 import { AtualizarPedidoDto, NovoPedidoDto, Pedido } from "../types/pedido";
-import { normalizarMesReferencia } from "@/helpers/global";
+import { Produto } from "../types/produto";
 
 export const PedidoRepository = {
+    ajustarEstoquePorDelta(produtoId: number, deltaQuantidade: number): void {
+        if (!deltaQuantidade) return;
+
+        const produto = database.getFirstSync(
+            `select id, estoque, controla_estoque from produtos where id = ?`,
+            [produtoId]
+        ) as { id: number; estoque: number | null; controla_estoque: number } | null;
+
+        if (produto?.controla_estoque !== 1) return;
+
+        const estoqueAtual = Number(produto.estoque || 0);
+        let novoEstoque = estoqueAtual;
+
+        if (deltaQuantidade > 0) {
+            if (estoqueAtual <= 0) return;
+            novoEstoque = Math.max(0, estoqueAtual - deltaQuantidade);
+        } else {
+            novoEstoque = estoqueAtual + Math.abs(deltaQuantidade);
+        }
+
+        database.runSync(
+            `update produtos set estoque = ?, atualizado_em = ? where id = ?`,
+            [novoEstoque, new Date().toISOString(), produto.id]
+        );
+    },
+
+    aplicarBaixaEstoqueAoCriar(novoPedido: NovoPedidoDto): void {
+        for (const item of novoPedido.itens) {
+            this.ajustarEstoquePorDelta(Number(item.produto), Number(item.quantidade || 0));
+        }
+    },
+
+    aplicarAjusteEstoqueAoAtualizar(pedidoId: number, atualizarPedido: AtualizarPedidoDto): void {
+        if (!atualizarPedido.itens) return;
+
+        const itensAnteriores = database.getAllSync(
+            `select produto, quantidade from pedido_itens where pedido = ?`,
+            [pedidoId]
+        ) as Array<{ produto: number; quantidade: number }>;
+
+        const quantidadeAntigaPorProduto = new Map<number, number>();
+        for (const item of itensAnteriores) {
+            const produtoId = Number(item.produto);
+            const atual = quantidadeAntigaPorProduto.get(produtoId) || 0;
+            quantidadeAntigaPorProduto.set(produtoId, atual + Number(item.quantidade || 0));
+        }
+
+        const quantidadeNovaPorProduto = new Map<number, number>();
+        for (const item of atualizarPedido.itens) {
+            const produtoId = Number(item.produto);
+            const atual = quantidadeNovaPorProduto.get(produtoId) || 0;
+            quantidadeNovaPorProduto.set(produtoId, atual + Number(item.quantidade || 0));
+        }
+
+        const produtoIds = new Set<number>([
+            ...quantidadeAntigaPorProduto.keys(),
+            ...quantidadeNovaPorProduto.keys(),
+        ]);
+
+        for (const produtoId of produtoIds) {
+            const antiga = quantidadeAntigaPorProduto.get(produtoId) || 0;
+            const nova = quantidadeNovaPorProduto.get(produtoId) || 0;
+            const delta = nova - antiga;
+            this.ajustarEstoquePorDelta(produtoId, delta);
+        }
+    },
+
     normalizarMesesLegados(): void {
         try {
             const pedidos = database.getAllSync(`select id, mes from pedidos`) as Array<{ id: number; mes: string }>;
@@ -75,6 +143,8 @@ export const PedidoRepository = {
                     ]
                 );
             }
+
+            this.aplicarBaixaEstoqueAoCriar(novoPedido);
 
             return pedidoId;
         } catch (err) {
@@ -162,7 +232,13 @@ export const PedidoRepository = {
                 itens: itens.map((item: any) => ({
                     id: item.id,
                     pedido: item.pedido,
-                    produto: item.produto,
+                    produto: {
+                        id: Number(item.produto),
+                        nome: item.produto_nome || `Produto #${item.produto}`,
+                        controla_estoque: 0,
+                        valor_unitario: item.unitario,
+                        criado_em: item.criado_em || "",
+                    } as Produto,
                     quantidade: item.quantidade,
                     unitario: item.unitario,
                     total: item.total,
@@ -317,6 +393,8 @@ export const PedidoRepository = {
 
     atualizar(pedidoId: number, atualizarPedido: AtualizarPedidoDto): void {
         try {
+            this.aplicarAjusteEstoqueAoAtualizar(pedidoId, atualizarPedido);
+
             const campos: string[] = [];
             const valores: any[] = [];
 

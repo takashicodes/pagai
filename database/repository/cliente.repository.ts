@@ -16,8 +16,10 @@ export const ClienteRepository = {
                             whatsapp,
                             limite,
                             debito,
+                            ativo,
+                            situacao,
                             criado_em
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                     NovoClienteDto.nome.trim(),
                     NovoClienteDto.email?.trim() || null,
@@ -25,6 +27,8 @@ export const ClienteRepository = {
                     NovoClienteDto.whatsapp?.trim() || null,
                     NovoClienteDto.limite || null,
                     NovoClienteDto.debito || null,
+                    NovoClienteDto.ativo === 0 ? 0 : 1,
+                    NovoClienteDto.situacao === 1 ? 1 : 0,
                     new Date().toISOString(),
                 ]
             );
@@ -56,6 +60,8 @@ export const ClienteRepository = {
                 whatsapp: row.whatsapp,
                 limite: row.limite,
                 debito: row.debito,
+                ativo: row.ativo ?? 1,
+                situacao: row.situacao ?? 0,
                 ultima_compra: row.pedido_criado_em,
                 criado_em: row.criado_em,
                 atualizado_em: row.atualizado_em,
@@ -100,6 +106,16 @@ export const ClienteRepository = {
             if (atualizarCliente.debito !== undefined) {
                 campos.push("debito = ?");
                 valores.push(atualizarCliente.debito || null);
+            }
+
+            if (atualizarCliente.ativo !== undefined) {
+                campos.push("ativo = ?");
+                valores.push(atualizarCliente.ativo === 0 ? 0 : 1);
+            }
+
+            if (atualizarCliente.situacao !== undefined) {
+                campos.push("situacao = ?");
+                valores.push(atualizarCliente.situacao === 1 ? 1 : 0);
             }
 
             if (campos.length === 0) return;

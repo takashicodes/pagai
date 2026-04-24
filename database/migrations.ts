@@ -19,6 +19,8 @@ export function runMigrations() {
             whatsapp TEXT,
             limite NUMERIC,
             debito NUMERIC,
+            ativo INTEGER DEFAULT 1,
+            situacao INTEGER DEFAULT 0,
             ultima_compra TEXT,
             criado_em TEXT NOT NULL,
             atualizado_em TEXT
@@ -78,4 +80,15 @@ export function runMigrations() {
             CONSTRAINT fk_pagamento_usuario FOREIGN KEY(usuario) REFERENCES usuarios(id)
         );
     `);
+
+    const colunasClientes = database.getAllSync(`PRAGMA table_info(clientes)`) as Array<{ name: string }>;
+    const nomesColunas = new Set(colunasClientes.map((coluna) => coluna.name));
+
+    if (!nomesColunas.has("ativo")) {
+        database.execSync(`ALTER TABLE clientes ADD COLUMN ativo INTEGER DEFAULT 1;`);
+    }
+
+    if (!nomesColunas.has("situacao")) {
+        database.execSync(`ALTER TABLE clientes ADD COLUMN situacao INTEGER DEFAULT 0;`);
+    }
 }

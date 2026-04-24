@@ -7,10 +7,11 @@ interface ClienteCardProps {
     item: ClienteComUi;
     handleOpenModal: (cliente: ClienteComUi) => void;
     handleDelete: (id: number, nome: string) => void;
+    onOpenExtrato: (cliente: ClienteComUi) => void;
     formatarMoeda: (valor?: number) => string;
 }
 
-export default function ClienteCard({ item, handleOpenModal, handleDelete, formatarMoeda }: ClienteCardProps) {
+export default function ClienteCard({ item, handleOpenModal, handleDelete, onOpenExtrato, formatarMoeda }: ClienteCardProps) {
     return (
         <TouchableOpacity
             style={[styles.clienteCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
@@ -21,6 +22,24 @@ export default function ClienteCard({ item, handleOpenModal, handleDelete, forma
                     <Text style={[styles.clienteName, { color: COLORS.foreground }]}>
                         {item.nome}
                     </Text>
+                    <View style={styles.statusRow}>
+                        <Text
+                            style={[
+                                styles.statusBadge,
+                                { color: item.ativo === 0 ? COLORS.destructive : COLORS.success },
+                            ]}
+                        >
+                            {item.ativo === 0 ? "Inativo" : "Ativo"}
+                        </Text>
+                        <Text
+                            style={[
+                                styles.statusBadge,
+                                { color: item.situacao === 1 ? COLORS.warning : COLORS.success },
+                            ]}
+                        >
+                            {item.situacao === 1 ? "Irregular" : "Em dia"}
+                        </Text>
+                    </View>
                     {item.celular && (
                         <Text style={[styles.clienteContact, { color: COLORS.mutedForeground }]}>
                             {item.celular}
@@ -70,6 +89,16 @@ export default function ClienteCard({ item, handleOpenModal, handleDelete, forma
                 </TouchableOpacity>
 
                 <TouchableOpacity
+                    style={[styles.actionButton, { backgroundColor: COLORS.backgroundMuted }]}
+                    onPress={() => onOpenExtrato(item)}
+                >
+                    <Ionicons name="document-text-outline" size={16} color={COLORS.foreground} />
+                    <Text style={[styles.actionButtonText, { color: COLORS.foreground }]}>
+                        Extrato
+                    </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
                     style={[styles.actionButton, { backgroundColor: `${COLORS.destructive}15` }]}
                     onPress={() => handleDelete(item.id, item.nome)}
                 >
@@ -110,6 +139,15 @@ const styles = StyleSheet.create({
 
     clienteContact: {
         fontSize: 13,
+    },
+    statusRow: {
+        flexDirection: "row",
+        gap: 8,
+        marginBottom: 4,
+    },
+    statusBadge: {
+        fontSize: 12,
+        fontWeight: "700",
     },
 
     debitoBadge: {

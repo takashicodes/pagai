@@ -166,4 +166,13 @@ export const PagamentoRepository = {
             throw err;
         }
     },
+
+    deletar(id: number): void {
+        try {
+            database.runSync(`delete from pagamentos where id = ?`, [id]);
+        } catch (err) {
+            console.error("Erro ao deletar pagamento:", err);
+            throw err;
+        }
+    },
 };

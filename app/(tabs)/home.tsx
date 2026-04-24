@@ -8,9 +8,11 @@ import { formatarMesReferencia, mesReferenciaParaOrdem, normalizarMesReferencia 
 import { COLORS } from "@/styles/global.colors";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
+import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
+    Modal,
     RefreshControl,
     ScrollView,
     StatusBar,
@@ -41,15 +43,29 @@ export default function HomeScreen() {
     });
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
-    const [mesReferencia, setMesReferencia] = useState(formatarMesReferencia());
+    const [mesesSelecionados, setMesesSelecionados] = useState<string[]>([formatarMesReferencia()]);
+    const [showMesesPicker, setShowMesesPicker] = useState(false);
 
     const carregarDados = useCallback(async () => {
         try {
-            const totalAReceber = PedidoRepository.obterTotalAReceber(mesReferencia);
-            const totalVendas = PedidoRepository.obterTotalVendasDoMes(mesReferencia);
-            const totalRecebido = PagamentoRepository.obterTotalRecebidoDoMes(mesReferencia);
+            const mesesFiltro = new Set(mesesSelecionados.map((mes) => normalizarMesReferencia(mes)));
+            const pedidos = PedidoRepository.listar();
+            const pagamentos = PagamentoRepository.listar();
+
+            const totalAReceber = pedidos
+                .filter((pedido) => pedido.situacao === 0 && mesesFiltro.has(normalizarMesReferencia(pedido.mes)))
+                .reduce((acc, pedido) => acc + (pedido.total || 0), 0);
+
+            const totalVendas = pedidos
+                .filter((pedido) => mesesFiltro.has(normalizarMesReferencia(pedido.mes)))
+                .reduce((acc, pedido) => acc + (pedido.total || 0), 0);
+
+            const totalRecebido = pagamentos
+                .filter((pagamento) => mesesFiltro.has(normalizarMesReferencia(pagamento.mes)))
+                .reduce((acc, pagamento) => acc + (pagamento.total || 0), 0);
+
             const produtosComEstoqueBaixo = ProdutoRepository.obterComEstoqueBaixo().length;
-            const pedidosAbertos = PedidoRepository.listar().filter((pedido) => pedido.situacao === 0);
+            const pedidosAbertos = pedidos.filter((pedido) => pedido.situacao === 0);
             const mesAtualOrdem = mesReferenciaParaOrdem(formatarMesReferencia());
             const clientesAtrasados = new Set<number>();
             for (const pedido of pedidosAbertos) {
@@ -72,11 +88,17 @@ export default function HomeScreen() {
             setLoading(false);
             setRefreshing(false);
         }
-    }, [mesReferencia]);
+    }, [mesesSelecionados]);
 
     useEffect(() => {
         carregarDados();
     }, [carregarDados]);
+
+    useFocusEffect(
+        useCallback(() => {
+            carregarDados();
+        }, [carregarDados])
+    );
 
     const onRefresh = useCallback(() => {
         setRefreshing(true);
@@ -91,6 +113,16 @@ export default function HomeScreen() {
             meses.push(normalizarMesReferencia(formatarMesReferencia(data)));
         }
         return meses;
+    };
+
+    const toggleMesSelecionado = (mes: string) => {
+        setMesesSelecionados((prev) => {
+            if (prev.includes(mes)) {
+                if (prev.length === 1) return prev;
+                return prev.filter((item) => item !== mes);
+            }
+            return [...prev, mes];
+        });
     };
 
     const handleLogout = async () => {
@@ -110,7 +142,6 @@ export default function HomeScreen() {
             <StatusBar barStyle={mode === "dark" ? "light-content" : "dark-content"} backgroundColor={COLORS.background} />
             <Stack.Screen options={{ headerShown: false }} />
             <Screen style={[styles.container, { backgroundColor: COLORS.background }]}>
-                {/* Header */}
                 <View style={styles.header}>
                     <View style={styles.headerContent}>
                         <View>
@@ -123,7 +154,7 @@ export default function HomeScreen() {
                         </View>
                         <View style={styles.headerActions}>
                             <TouchableOpacity
-                                style={[styles.themeButton, { borderColor: COLORS.cardBorder, backgroundColor: COLORS.card }]}
+                                style={styles.logoutButton}
                                 onPress={toggleTheme}
                             >
                                 <Ionicons
@@ -142,7 +173,6 @@ export default function HomeScreen() {
                     </View>
                 </View>
 
-                {/* Content */}
                 <ScrollView
                     style={styles.scrollView}
                     refreshControl={
@@ -155,37 +185,25 @@ export default function HomeScreen() {
                         </View>
                     ) : (
                         <>
-                            {/* Stats Cards */}
                             <View style={styles.statsContainer}>
-                                <ScrollView
-                                    horizontal
-                                    showsHorizontalScrollIndicator={false}
-                                    contentContainerStyle={styles.monthFilterContainer}
+                                <TouchableOpacity
+                                    style={[styles.monthPickerButton, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
+                                    onPress={() => setShowMesesPicker(true)}
                                 >
-                                    {gerarMesesDisponiveis().map((mes) => {
-                                        const active = mesReferencia === mes;
-                                        return (
-                                            <TouchableOpacity
-                                                key={mes}
-                                                style={[
-                                                    styles.monthChip,
-                                                    {
-                                                        backgroundColor: active ? COLORS.primarySoft : COLORS.card,
-                                                        borderColor: active ? COLORS.primary : COLORS.cardBorder,
-                                                    },
-                                                ]}
-                                                onPress={() => setMesReferencia(mes)}
-                                            >
-                                                <Text style={{ color: active ? COLORS.primary : COLORS.foreground, fontWeight: "600" }}>
-                                                    {mes}
-                                                </Text>
-                                            </TouchableOpacity>
-                                        );
-                                    })}
-                                </ScrollView>
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={[styles.monthPickerLabel, { color: COLORS.mutedForeground }]}>
+                                            Referência
+                                        </Text>
+                                        <Text style={[styles.monthPickerValue, { color: COLORS.foreground }]}>
+                                            {mesesSelecionados.length === 1
+                                                ? mesesSelecionados[0]
+                                                : `${mesesSelecionados.length} meses selecionados`}
+                                        </Text>
+                                    </View>
+                                    <Ionicons name="chevron-down" size={20} color={COLORS.mutedForeground} />
+                                </TouchableOpacity>
 
                                 <View style={styles.statsGrid}>
-                                    {/* A Receber */}
                                     <TouchableOpacity
                                         style={[styles.statCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
                                         onPress={() => router.navigate("/(tabs)/pagamento")}
@@ -210,7 +228,6 @@ export default function HomeScreen() {
                                         </View>
                                     </TouchableOpacity>
 
-                                    {/* Vendas */}
                                     <TouchableOpacity
                                         style={[styles.statCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
                                         onPress={() => router.navigate("/(tabs)/pdv")}
@@ -235,7 +252,6 @@ export default function HomeScreen() {
                                         </View>
                                     </TouchableOpacity>
 
-                                    {/* Recebido */}
                                     <TouchableOpacity
                                         style={[styles.statCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
                                         onPress={() => router.navigate("/(tabs)/pagamento")}
@@ -260,7 +276,6 @@ export default function HomeScreen() {
                                         </View>
                                     </TouchableOpacity>
 
-                                    {/* Estoque */}
                                     <TouchableOpacity
                                         style={[styles.statCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
                                         onPress={() => router.navigate("/(tabs)/produto")}
@@ -287,7 +302,6 @@ export default function HomeScreen() {
                                 </View>
                             </View>
 
-                            {/* Attention Points */}
                             <View style={styles.attentionSection}>
                                 <Text style={[styles.sectionTitle, { color: COLORS.foreground }]}>
                                     Pontos de atenção
@@ -296,7 +310,6 @@ export default function HomeScreen() {
                                     O que acompanhar hoje
                                 </Text>
 
-                                {/* Clients with Pending */}
                                 <TouchableOpacity
                                     style={[styles.attentionCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
                                     onPress={() => router.navigate("/(tabs)/cliente")}
@@ -316,7 +329,6 @@ export default function HomeScreen() {
                                     </Text>
                                 </TouchableOpacity>
 
-                                {/* Low Stock Products */}
                                 <TouchableOpacity
                                     style={[styles.attentionCard, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}
                                     onPress={() => router.navigate("/(tabs)/produto")}
@@ -339,6 +351,48 @@ export default function HomeScreen() {
                         </>
                     )}
                 </ScrollView>
+
+                <Modal
+                    visible={showMesesPicker}
+                    transparent
+                    animationType="fade"
+                    onRequestClose={() => setShowMesesPicker(false)}
+                >
+                    <View style={styles.pickerOverlay}>
+                        <View style={[styles.pickerContainer, { backgroundColor: COLORS.background, borderColor: COLORS.cardBorder }]}>
+                            <View style={styles.pickerHeader}>
+                                <Text style={[styles.pickerTitle, { color: COLORS.foreground }]}>Selecionar meses</Text>
+                                <TouchableOpacity onPress={() => setShowMesesPicker(false)}>
+                                    <Ionicons name="close" size={24} color={COLORS.foreground} />
+                                </TouchableOpacity>
+                            </View>
+
+                            <ScrollView contentContainerStyle={styles.monthFilterContainer}>
+                                {gerarMesesDisponiveis().map((mes) => {
+                                    const active = mesesSelecionados.includes(mes);
+                                    return (
+                                        <TouchableOpacity
+                                            key={mes}
+                                            style={[
+                                                styles.monthChip,
+                                                {
+                                                    backgroundColor: active ? COLORS.primarySoft : COLORS.card,
+                                                    borderColor: active ? COLORS.primary : COLORS.cardBorder,
+                                                },
+                                            ]}
+                                            onPress={() => toggleMesSelecionado(mes)}
+                                        >
+                                            <Text style={{ color: active ? COLORS.primary : COLORS.foreground, fontWeight: "600" }}>
+                                                {mes}
+                                            </Text>
+                                            {active && <Ionicons name="checkmark" size={16} color={COLORS.primary} />}
+                                        </TouchableOpacity>
+                                    );
+                                })}
+                            </ScrollView>
+                        </View>
+                    </View>
+                </Modal>
             </Screen>
         </>
     );
@@ -405,14 +459,34 @@ const styles = StyleSheet.create({
         paddingBottom: 12,
     },
     monthFilterContainer: {
-        gap: 16,
-        paddingBottom: 12,
+        gap: 10,
+        paddingBottom: 8,
     },
     monthChip: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
         borderWidth: 1,
-        borderRadius: 999,
+        borderRadius: 12,
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+    },
+    monthPickerButton: {
+        flexDirection: "row",
+        alignItems: "center",
+        borderWidth: 1,
+        borderRadius: 12,
         paddingHorizontal: 12,
-        paddingVertical: 8,
+        paddingVertical: 10,
+        marginBottom: 12,
+    },
+    monthPickerLabel: {
+        fontSize: 12,
+        marginBottom: 2,
+    },
+    monthPickerValue: {
+        fontSize: 14,
+        fontWeight: "600",
     },
     statsGrid: {
         flexDirection: "row",
@@ -508,6 +582,28 @@ const styles = StyleSheet.create({
 
     attentionNumber: {
         fontSize: 16,
+        fontWeight: "700",
+    },
+    pickerOverlay: {
+        flex: 1,
+        backgroundColor: "rgba(0,0,0,0.4)",
+        justifyContent: "center",
+        paddingHorizontal: 20,
+    },
+    pickerContainer: {
+        maxHeight: "70%",
+        borderRadius: 16,
+        borderWidth: 1,
+        padding: 16,
+    },
+    pickerHeader: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: 12,
+    },
+    pickerTitle: {
+        fontSize: 17,
         fontWeight: "700",
     },
 });
