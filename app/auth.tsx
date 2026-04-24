@@ -115,7 +115,6 @@ export default function AuthScreen() {
                             </Text>
                         </View>
 
-                        {/* Tab Navigation */}
                         <View style={styles.tabContainer}>
                             <TouchableOpacity
                                 style={[
@@ -164,10 +163,8 @@ export default function AuthScreen() {
                             </TouchableOpacity>
                         </View>
 
-                        {/* Login Tab Content */}
                         {activeTab === 'login' && (
                             <View style={styles.formSection}>
-                                {/* Email Input */}
                                 <View style={styles.inputContainer}>
                                     <Text style={[styles.label, { color: COLORS.foreground }]}>
                                         E-mail
@@ -192,7 +189,6 @@ export default function AuthScreen() {
                                     </View>
                                 </View>
 
-                                {/* Password Input */}
                                 <View style={styles.inputContainer}>
                                     <Text style={[styles.label, { color: COLORS.foreground }]}>
                                         Senha
@@ -266,23 +262,11 @@ export default function AuthScreen() {
                                         </Text>
                                     )}
                                 </TouchableOpacity>
-
-                                {/* Quick Access */}
-                                <View style={[styles.quickAccessContainer, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
-                                    <Text style={[styles.quickAccessTitle, { color: COLORS.foreground }]}>
-                                        Acesso rápido para teste
-                                    </Text>
-                                    <Text style={[styles.quickAccessText, { color: COLORS.mutedForeground }]}>
-                                        E-mail: maria@lanchonete.com • Senha: 123456
-                                    </Text>
-                                </View>
                             </View>
                         )}
 
-                        {/* Signup Tab Content */}
                         {activeTab === 'signup' && (
                             <View style={styles.formSection}>
-                                {/* Name Input */}
                                 <View style={styles.inputContainer}>
                                     <Text style={[styles.label, { color: COLORS.foreground }]}>
                                         Nome do responsável
@@ -306,7 +290,6 @@ export default function AuthScreen() {
                                     </View>
                                 </View>
 
-                                {/* Email Input */}
                                 <View style={styles.inputContainer}>
                                     <Text style={[styles.label, { color: COLORS.foreground }]}>
                                         E-mail
@@ -331,7 +314,6 @@ export default function AuthScreen() {
                                     </View>
                                 </View>
 
-                                {/* Password Input */}
                                 <View style={styles.inputContainer}>
                                     <Text style={[styles.label, { color: COLORS.foreground }]}>
                                         Senha
@@ -394,16 +376,6 @@ export default function AuthScreen() {
                                         </Text>
                                     )}
                                 </TouchableOpacity>
-
-                                {/* Quick Access */}
-                                <View style={[styles.quickAccessContainer, { backgroundColor: COLORS.card, borderColor: COLORS.cardBorder }]}>
-                                    <Text style={[styles.quickAccessTitle, { color: COLORS.foreground }]}>
-                                        Acesso rápido para teste
-                                    </Text>
-                                    <Text style={[styles.quickAccessText, { color: COLORS.mutedForeground }]}>
-                                        E-mail: maria@lanchonete.com • Senha: 123456
-                                    </Text>
-                                </View>
                             </View>
                         )}
                     </ScrollView>

@@ -140,7 +140,6 @@ export default function ClienteScreen() {
                         )}
                         keyExtractor={(item) => item.id.toString()}
                         contentContainerStyle={styles.listContent}
-                        scrollEnabled={false}
                         refreshControl={
                             <RefreshControl refreshing={refreshing} onRefresh={() => {
                                 setRefreshing(true);
