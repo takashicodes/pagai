@@ -108,7 +108,7 @@ export default function AuthScreen() {
                                 />
                             </View>
                             <Text style={[styles.logoText, { color: COLORS.foreground }]}>
-                                Caderneta Fácil
+                                Pag.Ai
                             </Text>
                             <Text style={[styles.logoSubtext, { color: COLORS.mutedForeground }]}>
                                 Organize clientes, vendas a prazo e recebimentos em poucos toques.
