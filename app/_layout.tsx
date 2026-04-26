@@ -14,11 +14,16 @@ export default function RootLayout() {
     <ThemeProvider>
       <StatusProvider>
         <AuthProvider>
-          <Stack>
-            <Stack.Screen name="index" options={{ headerShown: false }} />
-            <Stack.Screen name="auth" options={{ headerShown: false }} />
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="donate" options={{ headerShown: false, presentation: "modal" }} />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              animation: "slide_from_right",
+            }}
+          >
+            <Stack.Screen name="index" />
+            <Stack.Screen name="auth" />
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="donate" options={{ presentation: "modal", animation: "fade_from_bottom" }} />
           </Stack>
         </AuthProvider>
       </StatusProvider>

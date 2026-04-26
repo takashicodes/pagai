@@ -4,9 +4,11 @@ import { COLORS } from "@/styles/global.colors";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TabLayout() {
     const { mode } = useTheme();
+    const insets = useSafeAreaInsets();
 
     return (
         <View style={styles.container}>
@@ -14,19 +16,33 @@ export default function TabLayout() {
                 key={mode}
                 screenOptions={{
                     headerShown: false,
+                    animation: "shift",
+                    transitionSpec: {
+                        animation: "timing",
+                        config: {
+                            duration: 260,
+                        },
+                    },
                     tabBarShowLabel: true,
                     tabBarStyle: [
                         styles.tabBar,
                         {
-                            backgroundColor: mode === "dark" ? COLORS.surface : COLORS.card,
+                            backgroundColor:
+                                mode === "dark"
+                                    ? COLORS.surface
+                                    : COLORS.card,
+
                             borderColor: COLORS.border,
+                            bottom: insets.bottom,
+                            marginHorizontal: 8,
+                            borderRadius: 50,
                         },
                     ],
                     tabBarItemStyle: {
                         height: 100,
                         justifyContent: "center",
                         alignItems: "center",
-                        paddingVertical: 10,
+                        paddingVertical: 5,
                     },
                     tabBarActiveTintColor: COLORS.primary,
                     tabBarInactiveTintColor: COLORS.mutedForeground,
@@ -79,7 +95,7 @@ export default function TabLayout() {
                 <Tabs.Screen
                     name="pagamento"
                     options={{
-                        title: "Pagamentos",
+                        title: "Pagto.",
                         tabBarIcon: ({ color, size }) => (
                             <Ionicons name="card" size={size} color={color} />
                         ),
@@ -94,10 +110,8 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
     tabBar: {
         position: "absolute",
-        left: 20,
-        right: 20,
         elevation: 10,
-        height: 70,
+        height: 65,
         borderWidth: 1,
         shadowColor: "transparent",
     },

@@ -1,7 +1,7 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { COLORS } from "@/styles/global.colors";
 import { Dimensions, Image, StyleSheet, Text, View, ViewStyle } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 const { width, height } = Dimensions.get("window");
 
@@ -12,6 +12,7 @@ interface ScreenProps {
 
 export default function Screen({ children, style }: ScreenProps) {
     const { mode } = useTheme();
+    const insets = useSafeAreaInsets();
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: COLORS.background }, style]}>
@@ -20,7 +21,7 @@ export default function Screen({ children, style }: ScreenProps) {
                 <Text style={[styles.bgText, { color: mode === "dark" ? COLORS.foreground : COLORS.black }]}>Pag.ai</Text>
             </View>
 
-            <View style={styles.content}>{children}</View>
+            <View style={[styles.content, { paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : insets.bottom }]}>{children}</View>
         </SafeAreaView>
     );
 }
